@@ -1,0 +1,603 @@
+{
+  "model_key": "demand_rf",
+  "title": "Crop-Water Net Irrigation Requirement Surrogate (Random Forest & GBR)",
+  "version": "ds-4e2de4b5",
+  "algorithm": "RandomForestRegressor + Conformal Intervals (vs GradientBoostingRegressor)",
+  "training_mode": "fao56_surrogate_real_rain",
+  "is_demo_trained": true,
+  "label_warning": "FAO-56-derived labels: not field validated (synthetic crop acreage + real 2022\u20132024 rainfall)",
+  "status": "rejected",
+  "acceptance": {
+    "verdict": "no_better_than_baseline",
+    "accepted": false,
+    "status": "rejected",
+    "model_mae": 15770.506,
+    "best_baseline_name": "Baseline: 1-Week Persistence",
+    "best_baseline_mae": 20290.106,
+    "improvement_mae": 4519.6,
+    "cv_noise": 8052.413
+  },
+  "data_window_start": "2022-02-28T18:30:00+00:00",
+  "data_window_end": "2025-02-27T18:30:00+00:00",
+  "data_version_hash": "ff3ca840827e4fbd1474193ef3c32579961d3dba05623f344c656df88825feb4",
+  "git_commit": "unknown",
+  "environment": {
+    "python": "3.15.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "statsmodels": "0.15.0"
+  },
+  "seed": 42,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 12,
+    "min_samples_leaf": 2
+  },
+  "features": [
+    "season_idx",
+    "period_index",
+    "dom_crop_idx",
+    "area_ha",
+    "irrigated_share",
+    "paddy_share",
+    "kc_weighted",
+    "growth_stage_idx",
+    "application_efficiency",
+    "percolation_mm_day",
+    "reach_pos_idx",
+    "delivery_loss_factor",
+    "design_discharge_cumecs",
+    "clim_et0_mm_day",
+    "clim_tmax_c",
+    "clim_rain_mm",
+    "rain_lag1w_mm",
+    "rain_roll4w_mm",
+    "rain_deficit_lag1w_mm",
+    "et0_lag1w_mm_day",
+    "dry_spell_weeks_prev",
+    "fao56_net_lag1w_m3",
+    "gw_depth_lag_m",
+    "gw_change_lag_m"
+  ],
+  "feature_importance": {
+    "fao56_net_lag1w_m3": 0.796,
+    "period_index": 0.0479,
+    "rain_lag1w_mm": 0.0272,
+    "et0_lag1w_mm_day": 0.0195,
+    "rain_roll4w_mm": 0.0136,
+    "kc_weighted": 0.0127,
+    "area_ha": 0.0121,
+    "clim_rain_mm": 0.0107,
+    "growth_stage_idx": 0.0097,
+    "clim_et0_mm_day": 0.0096,
+    "rain_deficit_lag1w_mm": 0.0075,
+    "dry_spell_weeks_prev": 0.006,
+    "gw_change_lag_m": 0.0055,
+    "application_efficiency": 0.0051,
+    "clim_tmax_c": 0.0041,
+    "irrigated_share": 0.0038,
+    "gw_depth_lag_m": 0.0036,
+    "paddy_share": 0.0013,
+    "percolation_mm_day": 0.0011,
+    "design_discharge_cumecs": 0.0011,
+    "dom_crop_idx": 0.0006,
+    "delivery_loss_factor": 0.0005,
+    "reach_pos_idx": 0.0004,
+    "season_idx": 0.0004
+  },
+  "shap_summary": {
+    "fao56_net_lag1w_m3": {
+      "mean_abs_shap": 62155.2675,
+      "normalized_share": 0.6631,
+      "mean_signed_shap": 19498.4797
+    },
+    "rain_lag1w_mm": {
+      "mean_abs_shap": 5510.9092,
+      "normalized_share": 0.0588,
+      "mean_signed_shap": 1158.757
+    },
+    "period_index": {
+      "mean_abs_shap": 3687.1667,
+      "normalized_share": 0.0393,
+      "mean_signed_shap": -876.0475
+    },
+    "clim_rain_mm": {
+      "mean_abs_shap": 3162.0122,
+      "normalized_share": 0.0337,
+      "mean_signed_shap": 1439.242
+    },
+    "area_ha": {
+      "mean_abs_shap": 2670.8587,
+      "normalized_share": 0.0285,
+      "mean_signed_shap": -195.8073
+    },
+    "growth_stage_idx": {
+      "mean_abs_shap": 2245.7089,
+      "normalized_share": 0.024,
+      "mean_signed_shap": 165.804
+    },
+    "application_efficiency": {
+      "mean_abs_shap": 2241.4397,
+      "normalized_share": 0.0239,
+      "mean_signed_shap": 500.5456
+    },
+    "kc_weighted": {
+      "mean_abs_shap": 1966.1712,
+      "normalized_share": 0.021,
+      "mean_signed_shap": 1036.4815
+    },
+    "dry_spell_weeks_prev": {
+      "mean_abs_shap": 1675.6037,
+      "normalized_share": 0.0179,
+      "mean_signed_shap": 520.8509
+    },
+    "rain_deficit_lag1w_mm": {
+      "mean_abs_shap": 1521.8443,
+      "normalized_share": 0.0162,
+      "mean_signed_shap": -323.1866
+    },
+    "clim_et0_mm_day": {
+      "mean_abs_shap": 1448.0639,
+      "normalized_share": 0.0154,
+      "mean_signed_shap": -99.0438
+    },
+    "et0_lag1w_mm_day": {
+      "mean_abs_shap": 1283.2428,
+      "normalized_share": 0.0137,
+      "mean_signed_shap": -1156.5142
+    },
+    "rain_roll4w_mm": {
+      "mean_abs_shap": 1190.9613,
+      "normalized_share": 0.0127,
+      "mean_signed_shap": 169.8983
+    },
+    "clim_tmax_c": {
+      "mean_abs_shap": 753.9054,
+      "normalized_share": 0.008,
+      "mean_signed_shap": -302.208
+    },
+    "gw_change_lag_m": {
+      "mean_abs_shap": 582.0306,
+      "normalized_share": 0.0062,
+      "mean_signed_shap": 157.7688
+    },
+    "irrigated_share": {
+      "mean_abs_shap": 315.9957,
+      "normalized_share": 0.0034,
+      "mean_signed_shap": 28.9341
+    },
+    "gw_depth_lag_m": {
+      "mean_abs_shap": 304.4202,
+      "normalized_share": 0.0032,
+      "mean_signed_shap": 7.9021
+    },
+    "percolation_mm_day": {
+      "mean_abs_shap": 235.5826,
+      "normalized_share": 0.0025,
+      "mean_signed_shap": -37.7305
+    },
+    "paddy_share": {
+      "mean_abs_shap": 212.7442,
+      "normalized_share": 0.0023,
+      "mean_signed_shap": -59.2621
+    },
+    "season_idx": {
+      "mean_abs_shap": 194.0962,
+      "normalized_share": 0.0021,
+      "mean_signed_shap": -29.477
+    },
+    "design_discharge_cumecs": {
+      "mean_abs_shap": 128.2909,
+      "normalized_share": 0.0014,
+      "mean_signed_shap": 68.1748
+    },
+    "dom_crop_idx": {
+      "mean_abs_shap": 109.2748,
+      "normalized_share": 0.0012,
+      "mean_signed_shap": -15.7143
+    },
+    "delivery_loss_factor": {
+      "mean_abs_shap": 70.7248,
+      "normalized_share": 0.0008,
+      "mean_signed_shap": 48.3904
+    },
+    "reach_pos_idx": {
+      "mean_abs_shap": 61.0859,
+      "normalized_share": 0.0007,
+      "mean_signed_shap": 23.9743
+    }
+  },
+  "feature_ranges": {
+    "season_idx": {
+      "mean": 0.8399,
+      "std": 0.8218,
+      "min": 0.0,
+      "max": 2.0,
+      "p05": 0.0,
+      "p95": 2.0
+    },
+    "period_index": {
+      "mean": 8.2833,
+      "std": 4.7687,
+      "min": 1.0,
+      "max": 18.0,
+      "p05": 1.0,
+      "p95": 16.0
+    },
+    "dom_crop_idx": {
+      "mean": 12.0492,
+      "std": 5.7837,
+      "min": 0.0,
+      "max": 20.0,
+      "p05": 1.0,
+      "p95": 17.0
+    },
+    "area_ha": {
+      "mean": 510.8163,
+      "std": 230.1255,
+      "min": 86.67,
+      "max": 1087.56,
+      "p05": 139.78,
+      "p95": 916.08
+    },
+    "irrigated_share": {
+      "mean": 0.7993,
+      "std": 0.1994,
+      "min": 0.2559,
+      "max": 1.0,
+      "p05": 0.4327,
+      "p95": 1.0
+    },
+    "paddy_share": {
+      "mean": 0.1831,
+      "std": 0.1975,
+      "min": 0.0,
+      "max": 0.6316,
+      "p05": 0.0,
+      "p95": 0.4865
+    },
+    "kc_weighted": {
+      "mean": 0.7758,
+      "std": 0.1727,
+      "min": 0.3,
+      "max": 1.1814,
+      "p05": 0.5,
+      "p95": 1.0452
+    },
+    "growth_stage_idx": {
+      "mean": 1.7757,
+      "std": 0.7494,
+      "min": 1.0,
+      "max": 4.0,
+      "p05": 1.0,
+      "p95": 3.1359
+    },
+    "application_efficiency": {
+      "mean": 0.7808,
+      "std": 0.0521,
+      "min": 0.6942,
+      "max": 0.9,
+      "p05": 0.7207,
+      "p95": 0.9
+    },
+    "percolation_mm_day": {
+      "mean": 0.4577,
+      "std": 0.4938,
+      "min": 0.0,
+      "max": 1.579,
+      "p05": 0.0,
+      "p95": 1.216
+    },
+    "reach_pos_idx": {
+      "mean": 1.0,
+      "std": 0.7996,
+      "min": 0.0,
+      "max": 2.0,
+      "p05": 0.0,
+      "p95": 2.0
+    },
+    "delivery_loss_factor": {
+      "mean": 1.1418,
+      "std": 0.0987,
+      "min": 1.0417,
+      "max": 1.2821,
+      "p05": 1.0417,
+      "p95": 1.2821
+    },
+    "design_discharge_cumecs": {
+      "mean": 15.7631,
+      "std": 22.3675,
+      "min": 1.2,
+      "max": 123.89,
+      "p05": 3.54,
+      "p95": 50.97
+    },
+    "clim_et0_mm_day": {
+      "mean": 4.7477,
+      "std": 1.1616,
+      "min": 3.437,
+      "max": 7.175,
+      "p05": 3.445,
+      "p95": 7.174
+    },
+    "clim_tmax_c": {
+      "mean": 33.1763,
+      "std": 2.9536,
+      "min": 29.4,
+      "max": 39.2,
+      "p05": 29.4,
+      "p95": 39.2
+    },
+    "clim_rain_mm": {
+      "mean": 16.3151,
+      "std": 19.9132,
+      "min": 0.0,
+      "max": 107.506,
+      "p05": 0.066,
+      "p95": 64.114
+    },
+    "rain_lag1w_mm": {
+      "mean": 13.6558,
+      "std": 30.3623,
+      "min": 0.0,
+      "max": 476.0,
+      "p05": 0.0,
+      "p95": 67.566
+    },
+    "rain_roll4w_mm": {
+      "mean": 50.9027,
+      "std": 87.2829,
+      "min": 0.0,
+      "max": 874.5,
+      "p05": 0.0,
+      "p95": 225.7989
+    },
+    "rain_deficit_lag1w_mm": {
+      "mean": 8.4284,
+      "std": 15.3425,
+      "min": 0.0,
+      "max": 107.506,
+      "p05": 0.0,
+      "p95": 38.36
+    },
+    "et0_lag1w_mm_day": {
+      "mean": 4.733,
+      "std": 1.1529,
+      "min": 3.437,
+      "max": 7.175,
+      "p05": 3.445,
+      "p95": 7.174
+    },
+    "dry_spell_weeks_prev": {
+      "mean": 3.6408,
+      "std": 4.4864,
+      "min": 0.0,
+      "max": 17.0,
+      "p05": 0.0,
+      "p95": 13.0
+    },
+    "fao56_net_lag1w_m3": {
+      "mean": 125722.2413,
+      "std": 98885.7987,
+      "min": 0.0,
+      "max": 525656.61,
+      "p05": 6059.2515,
+      "p95": 312056.3645
+    },
+    "gw_depth_lag_m": {
+      "mean": 5.6354,
+      "std": 2.8548,
+      "min": 1.13,
+      "max": 16.92,
+      "p05": 2.13,
+      "p95": 10.2
+    },
+    "gw_change_lag_m": {
+      "mean": 0.2008,
+      "std": 1.459,
+      "min": -6.72,
+      "max": 4.6,
+      "p05": -2.27,
+      "p95": 2.08
+    }
+  },
+  "artifact_path": "/Users/nithishkumarreddy/Documents/qaic/server/ml_artifacts/registry/demand_rf_ds-4e2de4b5.joblib",
+  "split_summary": {
+    "total_rows": 10602,
+    "train_rows": 6522,
+    "val_rows": 1818,
+    "test_rows": 2262,
+    "chronological_boundaries": {
+      "train_end": "2024-01-09T18:30:00+00:00",
+      "test_start": "2024-08-04T18:30:00+00:00",
+      "val_start": "2024-01-16T18:30:00+00:00",
+      "val_end": "2024-07-28T18:30:00+00:00"
+    },
+    "time_series_cv_maes": [
+      15303.26,
+      28789.2,
+      13045.41,
+      6844.96,
+      14134.21
+    ],
+    "spatial_cv_maes": [
+      16645.67,
+      19666.09,
+      18297.08,
+      22729.17
+    ]
+  },
+  "train_metrics": {
+    "n": 6522,
+    "mae": 7559.632,
+    "rmse": 12917.771,
+    "r2": 0.9808,
+    "bias": 61.821,
+    "mape_safe_pct": 23.64,
+    "mape_n": 6246,
+    "mape_floor": 10.0
+  },
+  "val_metrics": {
+    "n": 1818,
+    "mae": 10049.463,
+    "rmse": 18970.022,
+    "r2": 0.9629,
+    "bias": -1789.24,
+    "mape_safe_pct": 22.33,
+    "mape_n": 1782,
+    "mape_floor": 10.0
+  },
+  "test_metrics": {
+    "n": 2262,
+    "mae": 15770.506,
+    "rmse": 29580.693,
+    "r2": 0.8914,
+    "bias": -3367.871,
+    "mape_safe_pct": 29.04,
+    "mape_n": 2193,
+    "mape_floor": 10.0
+  },
+  "test_bootstrap_ci95": {
+    "mae_ci95": [
+      12887.612,
+      18524.374
+    ],
+    "rmse_ci95": [
+      24404.222,
+      33536.581
+    ]
+  },
+  "comparison_table": {
+    "Random Forest Regressor (Candidate)": {
+      "n": 2262,
+      "mae": 15770.506,
+      "rmse": 29580.693,
+      "r2": 0.8914,
+      "bias": -3367.871,
+      "mape_safe_pct": 29.04,
+      "mape_n": 2193,
+      "mape_floor": 10.0
+    },
+    "Gradient Boosting Regressor (Comparison)": {
+      "n": 2262,
+      "mae": 16514.605,
+      "rmse": 28767.717,
+      "r2": 0.8973,
+      "bias": -2682.884,
+      "mape_safe_pct": 34.98,
+      "mape_n": 2193,
+      "mape_floor": 10.0
+    },
+    "Baseline: FAO-56 Climatology": {
+      "n": 2262,
+      "mae": 50235.853,
+      "rmse": 76988.472,
+      "r2": 0.2646,
+      "bias": -44379.375,
+      "mape_safe_pct": 36.79,
+      "mape_n": 2193,
+      "mape_floor": 10.0
+    },
+    "Baseline: Seasonal Mean (Village-Season)": {
+      "n": 2262,
+      "mae": 51012.908,
+      "rmse": 66823.691,
+      "r2": 0.446,
+      "bias": -18955.111,
+      "mape_safe_pct": 68.04,
+      "mape_n": 2193,
+      "mape_floor": 10.0
+    },
+    "Baseline: 1-Week Persistence": {
+      "n": 2262,
+      "mae": 20290.106,
+      "rmse": 41921.798,
+      "r2": 0.7819,
+      "bias": 851.439,
+      "mape_safe_pct": 35.35,
+      "mape_n": 2193,
+      "mape_floor": 10.0
+    },
+    "Reference: FAO-56 Realized-Weather Oracle": {
+      "n": 2262,
+      "mae": 0.0,
+      "rmse": 0.0,
+      "r2": 1.0,
+      "bias": 0.0,
+      "mape_safe_pct": 0.0,
+      "mape_n": 2193,
+      "mape_floor": 10.0
+    }
+  },
+  "reach_breakdown": {
+    "head": {
+      "n": 725,
+      "mae": 14057.65,
+      "bias": -3138.64
+    },
+    "middle": {
+      "n": 812,
+      "mae": 16763.5,
+      "bias": -2915.5
+    },
+    "tail": {
+      "n": 725,
+      "mae": 16371.22,
+      "bias": -4103.76
+    }
+  },
+  "season_breakdown": {
+    "kharif": {
+      "n": 1014,
+      "mae": 22462.91,
+      "bias": -3587.79
+    },
+    "rabi": {
+      "n": 1248,
+      "mae": 10332.92,
+      "bias": -3189.19
+    }
+  },
+  "worst_villages": [
+    {
+      "village_lgd_code": 587803,
+      "mae": 65907.31,
+      "bias": -4137.93,
+      "mean_target": 155691.21
+    },
+    {
+      "village_lgd_code": 595003,
+      "mae": 45337.14,
+      "bias": 21128.57,
+      "mean_target": 54979.9
+    },
+    {
+      "village_lgd_code": 593203,
+      "mae": 43439.0,
+      "bias": -8205.57,
+      "mean_target": 107811.9
+    },
+    {
+      "village_lgd_code": 595001,
+      "mae": 41826.18,
+      "bias": 22004.48,
+      "mean_target": 50538.87
+    },
+    {
+      "village_lgd_code": 595002,
+      "mae": 41626.53,
+      "bias": 22059.12,
+      "mean_target": 50250.64
+    }
+  ],
+  "empirical_interval_coverage_80": 0.7856,
+  "extra_sections_md": "### Error Analysis (Held-Out Test)\n\n- **By Canal Reach**: `head`: MAE=14057.65 m3, bias=-3138.6, `middle`: MAE=16763.5 m3, bias=-2915.5, `tail`: MAE=16371.22 m3, bias=-4103.8\n- **By Season**: `kharif`: MAE=22462.91 m3, bias=-3587.8, `rabi`: MAE=10332.92 m3, bias=-3189.2\n- **Conformal 80% Interval Coverage on Test**: `78.6%` (conformal pad=`0.0 m3`)\n- **Spatial Disjoint Hold-Out Test (20% unseen villages)**: MAE=`15512.132`, R2=`0.8685`\n\n### Top Tree SHAP Drivers (Mean |SHAP| m3/week)\n\n| Feature | Mean |SHAP| (m3/wk) | Share (%) | RF Importance |\n| --- | ---: | ---: | ---: |\n| `fao56_net_lag1w_m3` | 62155.2675 | 66.3% | 79.6% |\n| `rain_lag1w_mm` | 5510.9092 | 5.9% | 2.7% |\n| `period_index` | 3687.1667 | 3.9% | 4.8% |\n| `clim_rain_mm` | 3162.0122 | 3.4% | 1.1% |\n| `area_ha` | 2670.8587 | 2.9% | 1.2% |\n| `growth_stage_idx` | 2245.7089 | 2.4% | 1.0% |\n| `application_efficiency` | 2241.4397 | 2.4% | 0.5% |\n| `kc_weighted` | 1966.1712 | 2.1% | 1.3% |\n\n### Worst 5 Held-Out Villages\n\n- LGD `587803`: MAE=`65907.31 m3/wk`, bias=`-4137.9` (mean target=`155691.21`)\n- LGD `595003`: MAE=`45337.14 m3/wk`, bias=`+21128.6` (mean target=`54979.9`)\n- LGD `593203`: MAE=`43439.0 m3/wk`, bias=`-8205.6` (mean target=`107811.9`)\n- LGD `595001`: MAE=`41826.18 m3/wk`, bias=`+22004.5` (mean target=`50538.87`)\n- LGD `595002`: MAE=`41626.53 m3/wk`, bias=`+22059.1` (mean target=`50250.64`)",
+  "limitations": [
+    "Surrogate target equals FAO-56 physics output because zero metered field irrigation logs exist in /datasets.",
+    "Crop acreages come from Member 5 *_SYNTHETIC_STATE_TEMPLATE (78 representative villages); non-synthetic e-Panta extracts are needed before field deployment.",
+    "Historical daily temperature/wind/humidity/solar radiation are absent in /datasets and filled from documented AP monthly climatology.",
+    "NDVI and soil moisture features are unavailable in /datasets (explicitly masked; zero Sentinel-2 files present).",
+    "When realized week-t meteorology is already known, the Prompt 5 FAO-56 equations are exact and supersede any ML surrogate."
+  ]
+}

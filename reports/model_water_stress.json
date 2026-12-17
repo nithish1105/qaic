@@ -1,0 +1,15 @@
+{
+  "slug": "water_stress",
+  "model_key": "water_stress_estimator",
+  "title": "Model B: Village Water-Stress Estimator",
+  "status": "not_trained_keep_rule_based",
+  "reason": "Zero real stress labels (yield loss, drought declarations, or crop condition reports), 0 Sentinel-2 NDVI files, and 0 soil moisture files exist in /datasets.",
+  "fallback": "Keep Prompt 5 transparent weighted rule-based WSI: WSI = clip(0.35*Rain_Deficit + 0.25*(1-SMI) + 0.25*NDVI_Deficit + 0.15*GW_Decline, 0, 1).",
+  "missing": [
+    "Village/mandal crop yield loss or drought declaration ground-truth labels",
+    "Sentinel-2 NDVI & Soil Moisture Index multi-year time series"
+  ],
+  "generated_at_utc": "2026-12-11T14:54:08.501348+00:00",
+  "git_commit": "unknown",
+  "is_demo_trained": true
+}

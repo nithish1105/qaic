@@ -1,0 +1,14 @@
+{
+  "slug": "canal_loss_calibration",
+  "model_key": "canal_loss_calibrator",
+  "title": "Model D: Canal Loss & Delivery Calibration",
+  "status": "not_trained_missing_paired_gauges",
+  "reason": "Both canal flow CSVs in /datasets (canal_observations.csv, outlet_observations.csv) carry *_SYNTHETIC_DEMO tags and lack paired real upstream-vs-downstream reach discharge series.",
+  "fallback": "Keep Member 3 CWC/APWRD design loss coefficients and flag missing 61.2% reach coefficients cleanly for human review.",
+  "missing": [
+    "Real paired upstream head-regulator & downstream reach discharge measurements"
+  ],
+  "generated_at_utc": "2026-12-11T14:54:08.604779+00:00",
+  "git_commit": "unknown",
+  "is_demo_trained": true
+}

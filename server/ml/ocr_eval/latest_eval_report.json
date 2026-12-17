@@ -1,0 +1,403 @@
+{
+  "evaluation_label": "demo-validated only (synthetic Soil Health Card evaluation set)",
+  "provider": "local_structured_ocr",
+  "cases_total": 14,
+  "quality_gate_accuracy": 1.0,
+  "field_extraction_accuracy": 0.8148,
+  "field_hits": 66,
+  "field_total": 81,
+  "per_field_accuracy": {
+    "ph": 1.0,
+    "ec_ds_m": 0.8889,
+    "organic_carbon_pct": 0.8889,
+    "nitrogen_kg_ha": 0.7778,
+    "phosphorus_kg_ha": 0.7778,
+    "potassium_kg_ha": 0.8889,
+    "soil_texture": 0.7778,
+    "sample_id": 0.7778,
+    "sample_date": 0.5556
+  },
+  "caveat": "Measured on synthetic computer-rendered Soil Health Cards (clean, skewed/noisy, low-contrast, PDF, and controlled defect simulations). Not calibrated on handwritten or creased field laboratory cards; all OCR outputs require farmer review and water_admin verification.",
+  "cases": [
+    {
+      "case_id": "clean-png-1",
+      "bucket": "clean",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.985,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": true
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-101",
+        "lab_name": "KVK Ghantasala Soil Lab",
+        "village_name": "Pamidimukkala",
+        "survey_no": "142QA",
+        "sample_date": "2026-10-14",
+        "soil_texture": "Clay Loam",
+        "ph": 7.4,
+        "ec_ds_m": 0.68,
+        "organic_carbon_pct": 0.56,
+        "nitrogen_kg_ha": 245.0,
+        "phosphorus_kg_ha": 28.0,
+        "potassium_kg_ha": 310.0,
+        "zinc_ppm": 0.85
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-101\nLab: KVK Ghantasala Soil Lab\nVillage: Pamidimukkala\nSurvey No: 142QA\nDate: 2026-10-14\nSoil Texture: Clay Loam\npH: 7.4\nEC: 0.68 dS/m\nOC: 0.56 %\nNitrogen (N): 245.0 kg/ha\nPhosphorus (P): 28.0 kg/ha\nPotassium (K: 310.0 kg/ha\nZinc (Zn): 0.85 ppm"
+    },
+    {
+      "case_id": "clean-png-2",
+      "bucket": "clean",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.989,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": true
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-204",
+        "lab_name": "ANGRAU Guntur Regional Lab",
+        "village_name": "Kankipadu",
+        "survey_no": "88/B",
+        "sample_date": "2026-09-22",
+        "soil_texture": "Black Cotton",
+        "ph": 7.9,
+        "ec_ds_m": 1.15,
+        "organic_carbon_pct": 0.48,
+        "nitrogen_kg_ha": 198.0,
+        "phosphorus_kg_ha": 22.0,
+        "potassium_kg_ha": 340.0,
+        "zinc_ppm": 0.62
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-204\nLab: ANGRAU Guntur Regional Lab\nVillage: Kankipadu\nSurvey No: 88/B\nDate: 2026-09-22\nSoil Texture: Black Cotton\npH: 7.9\nEC: 1.15 dS/m\nOC: 0.48 %\nNitrogen (N): 198.0 kg/ha\nPhosphorus (P): 22.0 kg/ha\nPotassium (K: 340.0 kg/ha\nZinc (Zn): 0.62 ppm"
+    },
+    {
+      "case_id": "clean-png-3",
+      "bucket": "clean",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.983,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": false
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-309",
+        "lab_name": "Machilipatnam Coastal Lab",
+        "village_name": "Avanigadda",
+        "survey_no": "51J",
+        "soil_texture": "Alluvial Silt",
+        "ph": 8.1,
+        "ec_ds_m": 2.45,
+        "organic_carbon_pct": 0.42,
+        "nitrogen_kg_ha": 212.0,
+        "phosphorus_kg_ha": 19.0,
+        "potassium_kg_ha": 285.0,
+        "zinc_ppm": 0.54
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-309\nLab: Machilipatnam Coastal Lab\nVillage: Avanigadda\nSurvey No: 51J\nDate: 2026-1 1-02\nSoil Texture: Alluvial Silt\npH: 8.1\nEC: 2.45 dS/m\nOC: 0.42 %\nNitrogen (N): 212.0 kg/ha\nPhosphorus (P): 19.0 kg/ha\nPotassium (K: 285.0 kg/ha\nZinc (Zn): 0.54 ppm"
+    },
+    {
+      "case_id": "clean-png-4",
+      "bucket": "clean",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.989,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": true
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-412",
+        "lab_name": "Nandyal Krishi Kendra Lab",
+        "village_name": "Atmakur",
+        "survey_no": "210/1",
+        "sample_date": "2026-10-05",
+        "soil_texture": "Red Sandy Loam",
+        "ph": 6.6,
+        "ec_ds_m": 0.41,
+        "organic_carbon_pct": 0.39,
+        "nitrogen_kg_ha": 175.0,
+        "phosphorus_kg_ha": 24.0,
+        "potassium_kg_ha": 220.0,
+        "zinc_ppm": 0.71
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-412\nLab: Nandyal Krishi Kendra Lab\nVillage: Atmakur\nSurvey No: 210/1\nDate: 2026-10-05\nSoil Texture: Red Sandy Loam\npH: 6.6\nEC: 0.41 dS/m\nOC: 0.39 %\nNitrogen (N): 175.0 kg/ha\nPhosphorus (P): 24.0 kg/ha\nPotassium (K: 220.0 kg/ha\nZinc (Zn): 0.71 ppm"
+    },
+    {
+      "case_id": "clean-pdf-1",
+      "bucket": "pdf_scan",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.92,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": true
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-101",
+        "lab_name": "KVK Ghantasala Soil Lab",
+        "village_name": "Pamidimukkala",
+        "survey_no": "142/2A",
+        "sample_date": "2026-10-14",
+        "soil_texture": "Clay Loam",
+        "ph": 7.4,
+        "ec_ds_m": 0.68,
+        "organic_carbon_pct": 0.56,
+        "nitrogen_kg_ha": 245.0,
+        "phosphorus_kg_ha": 28.0,
+        "potassium_kg_ha": 310.0,
+        "zinc_ppm": 0.85
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-101\nLab: KVK Ghantasala Soil Lab\nVillage: Pamidimukkala\nSurvey No: 142/2A\nDate: 2026-10-14\nSoil Texture: Clay Loam\npH: 7.4\nEC: 0.68 dS/m\nOC: 0.56 %\nNitrogen (N): 245.0 kg/ha\nPhosphorus (P): 28.0 kg/ha\nPotassium (K): 310.0 kg/ha\nZinc (Zn): 0.85 ppm"
+    },
+    {
+      "case_id": "clean-pdf-2",
+      "bucket": "pdf_scan",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.92,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": true
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-204",
+        "lab_name": "ANGRAU Guntur Regional Lab",
+        "village_name": "Kankipadu",
+        "survey_no": "88/B",
+        "sample_date": "2026-09-22",
+        "soil_texture": "Black Cotton",
+        "ph": 7.9,
+        "ec_ds_m": 1.15,
+        "organic_carbon_pct": 0.48,
+        "nitrogen_kg_ha": 198.0,
+        "phosphorus_kg_ha": 22.0,
+        "potassium_kg_ha": 340.0,
+        "zinc_ppm": 0.62
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-204\nLab: ANGRAU Guntur Regional Lab\nVillage: Kankipadu\nSurvey No: 88/B\nDate: 2026-09-22\nSoil Texture: Black Cotton\npH: 7.9\nEC: 1.15 dS/m\nOC: 0.48 %\nNitrogen (N): 198.0 kg/ha\nPhosphorus (P): 22.0 kg/ha\nPotassium (K): 340.0 kg/ha\nZinc (Zn): 0.62 ppm"
+    },
+    {
+      "case_id": "skew-noise-1",
+      "bucket": "skew_noise",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.844,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": false,
+        "phosphorus_kg_ha": false,
+        "potassium_kg_ha": true,
+        "soil_texture": false,
+        "sample_id": false,
+        "sample_date": false
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2O26-1O1",
+        "lab_name": "KVK Ghantasah Sojl Lab",
+        "ph": 7.4,
+        "ec_ds_m": 0.68,
+        "organic_carbon_pct": 0.56,
+        "nitrogen_kg_ha": 2.0,
+        "potassium_kg_ha": 310.0,
+        "zinc_ppm": 0.85
+      },
+      "raw_text": "solL HEALTH cARD - ANDHRA PRADESH\nSample jD: SHc-AP.2o26.1o1\nLab: KVK Ghantasah Sojl Lab\nMMgo: Pamjdjmukkah\nSufW No: 142oA\nDate: 2o26-1o.14\nSojtTe4ufe: ctay bam\npH: 7.4\nEC: 0.68 dS/m\noc: o.56 %\nNitfogon(N):2(.okg/M\nFhosphorus (H: 28.okgma\nFotassium (K:31o.okg/M\nzinc (zN:o.85 ppm"
+    },
+    {
+      "case_id": "skew-noise-2",
+      "bucket": "skew_noise",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.796,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": false,
+        "organic_carbon_pct": false,
+        "nitrogen_kg_ha": false,
+        "phosphorus_kg_ha": false,
+        "potassium_kg_ha": false,
+        "soil_texture": false,
+        "sample_id": false,
+        "sample_date": false
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-202O-2O4",
+        "ph": 7.9,
+        "nitrogen_kg_ha": 1.0,
+        "potassium_kg_ha": 3.0
+      },
+      "raw_text": "sojL HEALTH oARD - ANDHPA PRADEsH\nsampte l0: sHc.AP.202o.2o4\nbb:ANGnAuQjnUrMgbnatLab\nWtage: Mnklpadu\nsufvey No: 8%\noate: 2o2o.O-22\nso4 Te4ufe: 8tack cotton\npH: 7.9\nFc: 1.15 ds/m\nQC: 0.48 %\nNltfNon(N): 1%.okg/h\nFfvpkms (H: 22.okgma\nFotassiUm (K: 3%.0 kg/M\namQd:o.Q ppm"
+    },
+    {
+      "case_id": "low-contrast-1",
+      "bucket": "low_contrast",
+      "quality_passed": true,
+      "quality_issues": [],
+      "quality_correct": true,
+      "ocr_status": "extracted",
+      "overall_confidence": 0.983,
+      "matched_fields": {
+        "ph": true,
+        "ec_ds_m": true,
+        "organic_carbon_pct": true,
+        "nitrogen_kg_ha": true,
+        "phosphorus_kg_ha": true,
+        "potassium_kg_ha": true,
+        "soil_texture": true,
+        "sample_id": true,
+        "sample_date": false
+      },
+      "extracted_fields": {
+        "sample_id": "SHC-AP-2026-309",
+        "lab_name": "Machilipatnam Coastal Lab",
+        "village_name": "Avanigadda",
+        "survey_no": "51J",
+        "soil_texture": "Alluvial Silt",
+        "ph": 8.1,
+        "ec_ds_m": 2.45,
+        "organic_carbon_pct": 0.42,
+        "nitrogen_kg_ha": 212.0,
+        "phosphorus_kg_ha": 19.0,
+        "potassium_kg_ha": 285.0,
+        "zinc_ppm": 0.54
+      },
+      "raw_text": "SOIL HEALTH CARD - ANDHRA PRADESH\nSample ID: SHC-AP-2026-309\nLab: Machilipatnam Coastal Lab\nVillage: Avanigadda\nSurvey No: 51J\nDate: 2026-1 1-02\nSoil Texture: Alluvial Silt\npH: 8.1\nEC: 2.45 dS/m\nOC: 0.42 %\nNitrogen (N): 212.0 kg/ha\nPhosphorus (P): 19.0 kg/ha\nPotassium (K: 285.0 kg/ha\nZinc (Zn): 0.54 ppm"
+    },
+    {
+      "case_id": "defect-blurry",
+      "bucket": "blurry",
+      "quality_passed": false,
+      "quality_issues": [
+        "blurry"
+      ],
+      "quality_correct": true,
+      "ocr_status": "quality_rejected",
+      "overall_confidence": 0.0,
+      "matched_fields": {},
+      "extracted_fields": {},
+      "raw_text": ""
+    },
+    {
+      "case_id": "defect-glare",
+      "bucket": "glare",
+      "quality_passed": false,
+      "quality_issues": [
+        "blurry",
+        "glare"
+      ],
+      "quality_correct": true,
+      "ocr_status": "quality_rejected",
+      "overall_confidence": 0.0,
+      "matched_fields": {},
+      "extracted_fields": {},
+      "raw_text": ""
+    },
+    {
+      "case_id": "defect-dark",
+      "bucket": "too_dark",
+      "quality_passed": false,
+      "quality_issues": [
+        "too_dark",
+        "cropped_edges"
+      ],
+      "quality_correct": true,
+      "ocr_status": "quality_rejected",
+      "overall_confidence": 0.0,
+      "matched_fields": {},
+      "extracted_fields": {},
+      "raw_text": ""
+    },
+    {
+      "case_id": "defect-low-res",
+      "bucket": "low_resolution",
+      "quality_passed": false,
+      "quality_issues": [
+        "low_resolution"
+      ],
+      "quality_correct": true,
+      "ocr_status": "quality_rejected",
+      "overall_confidence": 0.0,
+      "matched_fields": {},
+      "extracted_fields": {},
+      "raw_text": ""
+    },
+    {
+      "case_id": "defect-cropped",
+      "bucket": "cropped",
+      "quality_passed": false,
+      "quality_issues": [
+        "cropped_edges"
+      ],
+      "quality_correct": true,
+      "ocr_status": "quality_rejected",
+      "overall_confidence": 0.0,
+      "matched_fields": {},
+      "extracted_fields": {},
+      "raw_text": ""
+    }
+  ]
+}

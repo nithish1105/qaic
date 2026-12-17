@@ -1,0 +1,14 @@
+{
+  "slug": "reservoir_inflow",
+  "model_key": "reservoir_inflow_seasonal",
+  "title": "Model C (Sub-model): Reservoir Inflow Trend & Forecasting",
+  "status": "not_trained_no_time_series",
+  "reason": "Zero reservoir time series exist in /datasets. AP_Member2/reservoir_storage_curves.csv has only 8 static FRL reference rows (explicitly noted in infrastructure_sources.txt).",
+  "fallback": "Prompt 6 & Prompt 9 optimizers continue using scenario inflows marked is_demo=True until NWDP/APWRIMS historical reservoir CSVs are ingested.",
+  "missing": [
+    "Daily/weekly reservoir inflow, outflow, and live storage CSVs (e.g., Srisailam, Nagarjuna Sagar, Polavaram, Somasila)"
+  ],
+  "generated_at_utc": "2026-12-11T14:54:08.549639+00:00",
+  "git_commit": "unknown",
+  "is_demo_trained": true
+}

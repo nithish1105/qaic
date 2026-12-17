@@ -1,0 +1,14 @@
+{
+  "slug": "request_evidence_ranker",
+  "model_key": "request_evidence_ranker",
+  "title": "Model G: Farmer Request Evidence Ranker",
+  "status": "not_trained_no_outcomes",
+  "reason": "Zero historical water request decision logs (approved / partially_approved / rejected) exist in /datasets.",
+  "fallback": "Keep Prompt 8 neutral, explainable rule-based evidence checker (never uses protected/personal attributes).",
+  "missing": [
+    "Anonymized historical farmer request logs with administrator review outcomes and binding constraints"
+  ],
+  "generated_at_utc": "2026-12-11T14:54:08.715445+00:00",
+  "git_commit": "unknown",
+  "is_demo_trained": true
+}

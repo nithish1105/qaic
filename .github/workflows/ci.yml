@@ -1,0 +1,97 @@
+name: Q-WATER AP CI Quality & Security Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  i18n-and-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/check_i18n.mjs
+
+  backend-quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt bandit pip-audit pyyaml
+      - name: Type check (mypy strict)
+        working-directory: server
+        run: mypy app ml
+      - name: Static security scan (Bandit)
+        working-directory: server
+        run: bandit -r app -ll -ii
+      - name: Dependency vulnerability check (pip-audit)
+        working-directory: server
+        run: pip-audit -r requirements.txt
+      - name: Alembic forward/backward check
+        working-directory: server
+        env:
+          APP_ENV: test
+          SECRET_KEY: ci-ephemeral-secret-key-32-chars-minimum
+          ENCRYPTION_KEY: ci-ephemeral-enc-key-32-chars-minimum
+          MOBILE_HMAC_KEY: ci-ephemeral-hmac-key-32-chars-minimum
+        run: |
+          alembic upgrade head
+          alembic downgrade 008_iot_groundwater_assistant
+          alembic upgrade head
+      - name: Backend pytest with coverage
+        working-directory: server
+        run: pytest -q
+
+  frontend-quality-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm audit --audit-level=high
+      - working-directory: frontend
+        run: npx tsc --noEmit
+      - working-directory: frontend
+        run: npm run lint
+      - working-directory: frontend
+        run: npm run build
+
+  manifests-and-containers:
+    runs-on: ubuntu-latest
+    needs: [i18n-and-docs, backend-quality-and-tests, frontend-quality-and-build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml && python scripts/validate_manifests.py
+      - name: Build production Docker images (no push)
+        run: |
+          docker build -t qwater-ap-api:ci ./server
+          docker build -t qwater-ap-web:ci ./frontend
+      - name: Scan images with Trivy (fail on CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          image-ref: "qwater-ap-api:ci"
+          exit-code: "1"
+          severity: "CRITICAL,HIGH"
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,213 @@
+name: qwater-ap-prod
+
+services:
+  caddy:
+    image: caddy:2.9.1-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    volumes:
+      - ./ops/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-qwater_ap}
+      POSTGRES_USER: ${POSTGRES_USER:-qwater}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg_prod_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qwater} -d ${POSTGRES_DB:-qwater_ap}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_prod_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY >= 32 chars in .env}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY >= 32 chars in .env}
+      MOBILE_HMAC_KEY: ${MOBILE_HMAC_KEY:?Set MOBILE_HMAC_KEY >= 32 chars in .env}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-qwater}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-qwater_ap}
+      REDIS_URL: redis://redis:6379/0
+      ALLOW_FAKE_REDIS: "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost,http://localhost:3005}
+      MQTT_BROKER_HOST: mosquitto
+      MQTT_BROKER_PORT: "1883"
+      UPLOAD_DIR: /app/uploads
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      ENABLE_QUANTUM_HARDWARE_PROVIDER: "false"
+      ASSISTANT_RETAIN_AUDIO_DEFAULT: "false"
+    volumes:
+      - upload_prod_data:/app/uploads
+      - ml_prod_data:/app/ml_artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/ready"]
+      interval: 20s
+      timeout: 5s
+      start_period: 25s
+      retries: 4
+
+  worker:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["arq", "app.worker.WorkerSettings"]
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SECRET_KEY: ${SECRET_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      MOBILE_HMAC_KEY: ${MOBILE_HMAC_KEY}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-qwater}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-qwater_ap}
+      REDIS_URL: redis://redis:6379/0
+      ALLOW_FAKE_REDIS: "false"
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - upload_prod_data:/app/uploads
+      - ml_prod_data:/app/ml_artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f arq || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  iot-ingestion:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "app.iot.mqtt_worker"]
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SECRET_KEY: ${SECRET_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      MOBILE_HMAC_KEY: ${MOBILE_HMAC_KEY}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-qwater}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-qwater_ap}
+      REDIS_URL: redis://redis:6379/0
+      ALLOW_FAKE_REDIS: "false"
+      MQTT_BROKER_HOST: mosquitto
+      MQTT_BROKER_PORT: "1883"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f mqtt_worker || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: /api/v1
+        NEXT_PUBLIC_SITE_URL: https://${APP_DOMAIN:-localhost}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3005"
+      NEXT_PUBLIC_API_URL: /api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3005/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    restart: unless-stopped
+    volumes:
+      - ./ops/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_prod_data:/prometheus
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana-oss:11.5.2
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me-local}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./ops/monitoring/grafana-provisioning:/etc/grafana/provisioning:ro
+      - ./ops/monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/qwater-ops.json:ro
+      - grafana_prod_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_prod_data:
+  redis_prod_data:
+  mosquitto_data:
+  upload_prod_data:
+  ml_prod_data:
+  prom_prod_data:
+  grafana_prod_data:

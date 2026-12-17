@@ -1,0 +1,30 @@
+namespace: qwater-ap
+replicaCount:
+  web: 2
+  api: 2
+  worker: 1
+  iotIngestion: 1
+
+images:
+  api:
+    repository: ghcr.io/qwater-ap/server
+    tag: "0.4.0"
+    pullPolicy: IfNotPresent
+  web:
+    repository: ghcr.io/qwater-ap/web
+    tag: "0.4.0"
+    pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  className: nginx
+  host: qwater.ap.local
+  tlsSecretName: qwater-ap-tls
+
+resources:
+  api:
+    requests: { cpu: "250m", memory: "512Mi" }
+    limits: { cpu: "1500m", memory: "1536Mi" }
+  web:
+    requests: { cpu: "150m", memory: "256Mi" }
+    limits: { cpu: "1000m", memory: "768Mi" }

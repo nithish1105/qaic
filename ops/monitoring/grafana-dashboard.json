@@ -1,0 +1,63 @@
+{
+  "title": "Q-WATER AP Operations & Telemetry",
+  "uid": "qwater-ap-ops-v1",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "tags": ["qwater", "hydrology", "fastapi", "iot"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "HTTP Request Rate (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(rate(qwater_http_requests_total[1m]))", "legendFormat": "total req/s" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "HTTP Latency p95 (seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(qwater_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "5xx Error Rate (last 5m)",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "targets": [{ "expr": "sum(increase(qwater_http_errors_5xx_total[5m]))", "legendFormat": "5xx errors" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Optimizer Queue Depth & Failed Jobs",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 8 },
+      "targets": [
+        { "expr": "qwater_optimizer_queue_depth", "legendFormat": "queued/running" },
+        { "expr": "sum(qwater_failed_jobs_total)", "legendFormat": "failed" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "gauge",
+      "title": "IoT Device Online Ratio",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 8 },
+      "targets": [{ "expr": "qwater_iot_device_online_ratio", "legendFormat": "online ratio" }]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "IoT Ingestion Lag (sec) & Database Bytes",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 8 },
+      "targets": [
+        { "expr": "qwater_iot_ingestion_lag_seconds", "legendFormat": "lag s" },
+        { "expr": "qwater_database_size_bytes", "legendFormat": "db bytes" }
+      ]
+    }
+  ]
+}

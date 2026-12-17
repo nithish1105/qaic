@@ -1,0 +1,18 @@
+title = "Q-WATER AP Gitleaks Secret Scanning Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow documentation examples and test dummy placeholders"
+paths = [
+  '''^\.env\.example$''',
+  '''^docs/''',
+  '''^server/tests/''',
+  '''^frontend/messages/''',
+]
+regexes = [
+  '''qwater-local-dev-.*''',
+  '''replace-with-32-plus-char.*''',
+  '''DEMO-ONLY-PLACEHOLDER.*''',
+]

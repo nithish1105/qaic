@@ -1,0 +1,1182 @@
+{
+  "meta": {
+    "title": "Q-WATER AP — Quantum-Assisted Water Allocation for Andhra Pradesh",
+    "description": "Living water meets quantum precision. Decision-support foundation for fair canal and reservoir allocation across the Krishna and Godavari basins."
+  },
+  "nav": {
+    "brand": "Q-WATER AP",
+    "subtitle": "ANDHRA PRADESH HYDRO-DECISION SYSTEM",
+    "story": "Story",
+    "pipeline": "Intelligence",
+    "challenges": "Challenges",
+    "portals": "Portals",
+    "map": "Map",
+    "adminLogin": "Admin login",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "loader": {
+    "eyebrow": "INITIALIZING BASIN TOPOLOGY",
+    "status": "Loading Krishna & Godavari hydrological canvas",
+    "ready": "Flow calibrated"
+  },
+  "hero": {
+    "eyebrow": "ANDHRA PRADESH // KRISHNA & GODAVARI BASINS",
+    "headlineLine1": "Every drop,",
+    "headlineAccent": "allocated fairly.",
+    "subline": "Quantum-assisted water allocation for Andhra Pradesh.",
+    "ctaExplore": "Explore the platform",
+    "ctaMap": "Open GIS map",
+    "ctaAdmin": "Admin login",
+    "scrollHint": "Scroll to trace the flow",
+    "telemetryLabel": "BAY OF BENGAL COASTLINE // SYNTHETIC BASIN PREVIEW"
+  },
+  "story": {
+    "problem": {
+      "index": "01 // THE PROBLEM",
+      "title": "Head-reach abundance,",
+      "titleAccent": "tail-end scarcity.",
+      "body": "Along long gravity canals in Krishna and Godavari command areas, upstream withdrawals, seepage losses, and uncoordinated scheduling starve tail-end villages while head-reach plots over-irrigate.",
+      "metricHeadLabel": "Head-reach supply ratio (Demo)",
+      "metricHeadValue": "112%",
+      "metricTailLabel": "Tail-end fulfillment (Demo)",
+      "metricTailValue": "34%",
+      "caption": "Watch the canal thin toward the tail end as transmission losses compound."
+    },
+    "network": {
+      "index": "02 // THE NETWORK",
+      "title": "Directed topology,",
+      "titleAccent": "not flat averages.",
+      "body": "Water follows gravity and gated channels, never district spreadsheets. Q-WATER AP models reservoirs, inter-basin links, branch canals, mandals, and villages as a strict directed network.",
+      "nodes": {
+        "reservoirs": {
+          "label": "Reservoirs",
+          "detail": "Storage less minimum dead storage, drinking, and environmental reserves."
+        },
+        "canals": {
+          "label": "Canals",
+          "detail": "Directed flow capacities and per-kilometer transmission loss factors."
+        },
+        "mandals": {
+          "label": "Mandals",
+          "detail": "Aggregated irrigation zones balancing priority crop calendars."
+        },
+        "villages": {
+          "label": "Villages",
+          "detail": "Unconnected endpoints receive zero phantom supply in optimization."
+        }
+      }
+    },
+    "intelligence": {
+      "index": "03 // THE INTELLIGENCE",
+      "title": "From field physics",
+      "titleAccent": "to quantum states.",
+      "body": "Every allocation cycle converts weather, soil, and crop stages into constrained optimization — balancing total yield with pairwise fairness across every connected village.",
+      "stages": {
+        "data": {
+          "tag": "STAGE 01",
+          "label": "Data",
+          "title": "Basin & Weather Telemetry",
+          "detail": "Reservoir storage, canal capacities, rainfall, and stage-wise village inputs."
+        },
+        "demand": {
+          "tag": "STAGE 02",
+          "label": "Demand (FAO-56)",
+          "title": "Crop Evapotranspiration",
+          "detail": "Daily Penman–Monteith ET0 scaled by crop stage coefficient Kc minus effective rain."
+        },
+        "qubo": {
+          "tag": "STAGE 03",
+          "label": "QUBO",
+          "title": "Ising & Penalty Encoding",
+          "detail": "Discrete delivery tiers and canal inequalities encoded with conservative slack bits."
+        },
+        "qaoa": {
+          "tag": "STAGE 04",
+          "label": "QAOA",
+          "title": "Quantum Simulator + MILP",
+          "detail": "Variational QAOA circuit evaluated alongside an exact classical MILP/LP baseline."
+        },
+        "allocation": {
+          "tag": "STAGE 05",
+          "label": "Allocation",
+          "title": "Audited Release Plan",
+          "detail": "Feasibility-checked schedule delivered to officials for transparent approval."
+        }
+      }
+    },
+    "challenges": {
+      "index": "04 // SIX OPTIMIZATION CHALLENGES",
+      "title": "Why simple averages",
+      "titleAccent": "fail under scarcity.",
+      "body": "Equitable irrigation across Andhra Pradesh demands solving six coupled constraints simultaneously.",
+      "items": {
+        "capacity": {
+          "code": "C-01",
+          "title": "Canal Capacity & Losses",
+          "metric": "3% – 10% reach loss",
+          "description": "Each downstream kilometer loses water to seepage and evaporation; upstream gates must push extra volume without breaching lining limits."
+        },
+        "equity": {
+          "code": "C-02",
+          "title": "Head-to-Tail Fairness",
+          "metric": "Pairwise spread λ",
+          "description": "Maximizing total volume alone floods upstream farms first. Pairwise disparity penalties lift underserved tail-end mandals."
+        },
+        "reserves": {
+          "code": "C-03",
+          "title": "Protected Reserves",
+          "metric": "Hard floor lock",
+          "description": "Drinking water supply, minimum dead storage, and riverine environmental flows are subtracted before a single irrigation drop is allocated."
+        },
+        "phenology": {
+          "code": "C-04",
+          "title": "Crop Stage Sensitivity",
+          "metric": "FAO-56 Kc curve",
+          "description": "Flowering paddy or mid-season cotton cannot wait two weeks like fallow land. Crop-stage weights prioritize irreversible yield windows."
+        },
+        "interbasin": {
+          "code": "C-05",
+          "title": "Inter-Basin Transfers",
+          "metric": "Godavari → Krishna",
+          "description": "Transfer links expand Krishna relief only when Godavari protected reserves remain whole and shared junction bottlenecks hold."
+        },
+        "feasibility": {
+          "code": "C-06",
+          "title": "Constraint Feasibility",
+          "metric": "MILP benchmarked",
+          "description": "Penalty weights in QUBO formulations must never relax physical limits; every candidate state is verified independently against canal bounds."
+        }
+      }
+    },
+    "human": {
+      "index": "05 // HUMAN IN CONTROL",
+      "title": "Algorithms advise.",
+      "titleAccent": "Officials decide.",
+      "body": "Software does not operate sluice gates. Every recommended allocation carries its full constraint ledger, reserve buffer, and classical benchmark so authorized engineers retain final judgment.",
+      "principles": {
+        "audit": {
+          "label": "Traceable audit trail",
+          "detail": "Every parameter edit, crop coefficient adjustment, and release decision is logged."
+        },
+        "reserves": {
+          "label": "Non-negotiable reserves",
+          "detail": "Drinking and ecological minima remain locked outside optimization slack."
+        },
+        "appeals": {
+          "label": "Farmer petition workflow",
+          "detail": "Village reallocation requests attach field evidence for direct human review."
+        }
+      }
+    }
+  },
+  "stats": {
+    "badge": "Demo data",
+    "title": "Live-look system posture",
+    "note": "Synthetic demonstration figures shown for interface calibration until verified telemetry feeds connect.",
+    "items": {
+      "basins": {
+        "label": "Connected river basins",
+        "sub": "Krishna & Godavari illustrative topology",
+        "unit": "basins"
+      },
+      "nodes": {
+        "label": "Modeled network elements",
+        "sub": "Reservoirs, junctions, canals & villages",
+        "unit": "nodes"
+      },
+      "budget": {
+        "label": "Releasable demo budget",
+        "sub": "After drinking & environmental reserves",
+        "unit": "MCM"
+      },
+      "equity": {
+        "label": "Tail-end equity target",
+        "sub": "Simulated uplift vs 34% baseline",
+        "unit": "%"
+      }
+    }
+  },
+  "portals": {
+    "index": "06 // TWO PORTALS",
+    "title": "Choose your",
+    "titleAccent": "operational surface.",
+    "body": "Distinct role-scoped workspaces engineered around a single verified network model.",
+    "admin": {
+      "tag": "BASIN COMMAND & AUDIT",
+      "title": "Administrator",
+      "description": "Monitor reservoir budgets, tune FAO-56 crop models, benchmark QAOA against classical MILP, review village petitions, and sign off allocation periods.",
+      "highlights": [
+        "Network graph & inter-basin transfer simulations",
+        "QAOA simulator vs classical MILP side-by-side",
+        "Request review queue & immutable audit trail"
+      ],
+      "cta": "Open Administrator portal"
+    },
+    "farmer": {
+      "tag": "VILLAGE & MANDAL ACCESS",
+      "title": "Farmer",
+      "description": "Inspect your village's connected source path, seasonal crop demand calculation, current scheduled share, and submit evidence-backed reallocation requests.",
+      "highlights": [
+        "Reach-aware allocation & deficit status",
+        "Transparent FAO-56 crop water breakdown",
+        "Direct reallocation petition submission"
+      ],
+      "cta": "Open Farmer portal"
+    }
+  },
+  "honestNotes": {
+    "eyebrow": "SCIENTIFIC HONESTY & SYSTEM BOUNDARIES",
+    "statement": "QAOA is run on a quantum simulator and benchmarked against classical MILP. Dam and canal operations remain under authorized human control.",
+    "points": [
+      "Statevector simulation runs on classical hardware for small research instances; no quantum hardware advantage is claimed.",
+      "All numbers, canal geometries, and basin figures on this landing page are labelled Demo data and are not official AP government records.",
+      "No reservoir gate, pump, or spillway is coupled to automated execution."
+    ]
+  },
+  "footer": {
+    "tagline": "Living water meets quantum precision — decision support for equitable irrigation across Andhra Pradesh.",
+    "navTitle": "Explore",
+    "portalsTitle": "Workspaces",
+    "workspaceLink": "Pilot workspace",
+    "languageTitle": "Language",
+    "disclaimer": "Q-WATER AP · Decision support only · Demo data · No automated dam or canal control",
+    "copyright": "© 2026 Q-WATER AP"
+  },
+  "stub": {
+    "comingNext": "Active workspace",
+    "backHome": "Return to landing page",
+    "openPilot": "Access existing pilot workspace",
+    "admin": {
+      "eyebrow": "ADMINISTRATOR PORTAL // LIVE",
+      "title": "Irrigation Command & Solver Studio",
+      "description": "Role-scoped deep-ocean Administrator workspace for real-time basin monitoring, FAO-56 crop water demand, classical MILP & experimental QAOA optimization, and human-approved water allocations.",
+      "roadmap": [
+        "Real-time basin reserve & canal capacity twin",
+        "QAOA statevector vs classical MILP solver studio",
+        "Farmer petition review & signed release dispatch"
+      ]
+    },
+    "farmer": {
+      "eyebrow": "FARMER PORTAL // LIVE",
+      "title": "Village Water Passbook & Petitions",
+      "description": "Mobile-first Farmer Portal for village allocation passbooks, localized FAO-56 crop water needs, guided shortage requests, soil health report uploads, and multilingual voice assistance.",
+      "roadmap": [
+        "Village-scoped canal route & supply forecast",
+        "Localized FAO-56 crop water requirement view",
+        "Documented reallocation request tracker"
+      ]
+    }
+  },
+  "languageSwitcher": {
+    "label": "Select display language"
+  },
+  "map": {
+    "meta": {
+      "publicTitle": "Andhra Pradesh Water GIS Map",
+      "publicDescription": "Interactive dark-ocean GIS map of Andhra Pradesh districts, mandals, Krishna sample villages, India-WRIS rivers, canals, and reservoirs.",
+      "adminTitle": "Administrator GIS Map (Preview)",
+      "adminDescription": "Administrator spatial view of Andhra Pradesh basins and LGD administrative hierarchy."
+    },
+    "adminStubNotice": "Administrator GIS Workspace · Role-scoped",
+    "backToOverview": "Overview",
+    "loadingMap": "Initializing Andhra Pradesh PMTiles & terrain...",
+    "breadcrumbAria": "Administrative hierarchy breadcrumb",
+    "searchPlaceholder": "Search district, mandal, village, or LGD code...",
+    "clearSearch": "Clear search",
+    "noSearchResults": "No matching district, mandal, or village found.",
+    "demoDataBadge": "Demo data",
+    "demoStressLabel": "Demo water-stress",
+    "approximateShort": "Approximate location",
+    "approximateNotice": "Village polygon is unavailable in this open sample; displaying approximate centroid location.",
+    "sampleBoundaryNotice": "Full village polygons are bundled for Krishna district (LGD 510). Run scripts/build_tiles.mjs with full LGD_Villages data to populate all districts.",
+    "sourceLabel": "Source",
+    "close": "Close",
+    "modes": {
+      "public": "Public GIS · Demo",
+      "admin": "Admin GIS · Live",
+      "farmer": "Farmer Locked"
+    },
+    "levels": {
+      "state": "State",
+      "district": "District",
+      "mandal": "Mandal",
+      "village": "Village"
+    },
+    "layers": {
+      "title": "Map Layers",
+      "boundaries": "Administrative boundaries",
+      "rivers": "Rivers & major canals",
+      "reservoirs": "Reservoirs & dams",
+      "commandAreas": "Basin command extents",
+      "waterStress": "Demo water-stress index",
+      "sensors": "IoT sensors & piezometers"
+    },
+    "controls": {
+      "terrain3d": "3D Terrain",
+      "listView": "List view",
+      "mapView": "Map view",
+      "resetCompass": "Reset compass north",
+      "resetView": "Reset AP view"
+    },
+    "legend": {
+      "title": "Active Legend",
+      "boundaries": "Admin boundary",
+      "rivers": "Krishna / Godavari / tributaries",
+      "canals": "Irrigation canals",
+      "reservoirs": "Reservoir / dam",
+      "commandAreas": "WRIS basin extent",
+      "waterStress": "Water-stress index"
+    },
+    "findVillage": {
+      "button": "Find my village",
+      "locating": "Locating...",
+      "manualButton": "Manual select",
+      "manualTitle": "Manual Region Selector",
+      "selectDistrict": "Select district",
+      "selectMandal": "Select mandal",
+      "selectVillage": "Select village",
+      "flyToRegion": "Focus on region",
+      "permissionDenied": "Location permission was denied. Choose your region manually.",
+      "unsupported": "Browser geolocation is unavailable. Use manual selection.",
+      "outsideAp": "Your coordinates appear outside Andhra Pradesh bounds. Choose manually.",
+      "mandalOnly": "Village polygon not bundled here; centered on enclosing mandal.",
+      "noVillageSample": "Village polygons for this district are not in the single-district sample."
+    },
+    "regionPanel": {
+      "area": "Mapped Area",
+      "lgdCode": "Official LGD",
+      "slotsHeading": "Operational Modules",
+      "connectedLater": "Live workspace active",
+      "districtsCount": "Districts ({count})",
+      "mandalsCount": "Mandals ({count})",
+      "villagesCount": "Villages ({count})",
+      "slots": {
+        "waterAllocation": "Water allocation",
+        "cropDemand": "Crop demand",
+        "groundwater": "Groundwater",
+        "requests": "Requests"
+      },
+      "openModule": "Open workspace →"
+    },
+    "accessibleList": {
+      "heading": "Andhra Pradesh Administrative Directory",
+      "description": "Keyboard and screen-reader accessible hierarchy with official LGD codes and area."
+    }
+  },
+  "auth": {
+    "eyebrow": "SECURE PORTAL ACCESS",
+    "title": "Sign in to Q-WATER AP",
+    "subtitle": "Officials authenticate with Argon2id credentials and mandatory TOTP. Farmers authenticate via mobile OTP linked to their LGD village.",
+    "adminTab": "Administrator / Official",
+    "farmerTab": "Farmer",
+    "emailLabel": "Official Email",
+    "passwordLabel": "Password",
+    "totpLabel": "Authenticator TOTP Code (6 digits)",
+    "signInAdmin": "Verify TOTP & Sign in",
+    "mobileLabel": "Mobile Number (+91 / 10-digit)",
+    "purposeLogin": "Existing Farmer Login",
+    "purposeRegister": "Register New Farmer",
+    "fullNameLabel": "Full Name",
+    "villageLabel": "Linked LGD Village",
+    "landRefLabel": "Survey / Land Parcel Ref (optional)",
+    "landAreaLabel": "Irrigated Area (Acres, optional)",
+    "sendOtp": "Send OTP",
+    "otpLabel": "6-Digit SMS OTP",
+    "verifyOtp": "Verify OTP & Enter Portal",
+    "mockSmsNotice": "Local console SMS provider active — check backend terminal output for the OTP code.",
+    "backHome": "Return to landing"
+  },
+  "portal": {
+    "signOut": "Sign out",
+    "profileLink": "Sessions & Profile",
+    "mapLink": "Interactive GIS Map",
+    "overviewLink": "Portal Overview",
+    "demoBadge": "Demo Data",
+    "humanLoopNote": "Human-in-the-loop required: no allocation becomes approved without an authorized administrator.",
+    "adminTitle": "Irrigation Command & Governance Portal",
+    "adminSubtitle": "Role-scoped oversight across districts, farmer verifications, allocation approvals, and tamper-evident audit logs.",
+    "scopeAll": "Statewide Scope",
+    "scopeDistricts": "Scoped Districts",
+    "allocationsHeading": "Allocation Runs & Human Approval",
+    "approveBtn": "Approve Run",
+    "rejectBtn": "Reject Run",
+    "justificationPlaceholder": "Enter official hydrology justification before signing...",
+    "requestsHeading": "Farmer Water & Verification Requests",
+    "farmersHeading": "Farmer Land Linkages",
+    "verifyFarmerBtn": "Verify Farmer",
+    "auditHeading": "Append-Only Security & Decision Audit Trail",
+    "farmerTitle": "Farmer Village Water Portal",
+    "farmerSubtitle": "Village-bound water schedules, verified land status, requests, and official advisories.",
+    "verificationPending": "Verification pending — operational irrigation requests unlock once your village land details are verified by an administrator.",
+    "verificationVerified": "Verified farmer land linkage active",
+    "newRequestHeading": "Submit Village Request",
+    "submitRequestBtn": "Submit Request",
+    "notificationsHeading": "Advisories & Notifications",
+    "markRead": "Mark read"
+  },
+  "profile": {
+    "title": "Identity & Active Sessions",
+    "subtitle": "Manage your RBAC role, regional assignment, active browser sessions, and credentials.",
+    "activeSessions": "Active Sessions",
+    "currentBadge": "Current Session",
+    "revokeBtn": "Revoke",
+    "logoutEverywhereBtn": "Log out everywhere",
+    "changePasswordHeading": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password (12+ chars, upper/lower/digit/symbol)",
+    "updatePasswordBtn": "Update Password"
+  },
+  "networkUi": {
+    "navLink": "Water Network",
+    "eyebrow": "PHYSICAL HYDRAULIC TOPOLOGY",
+    "title": "Andhra Pradesh Irrigation Network Graph",
+    "subtitle": "Directed physical network from reservoirs and rivers down to outlets, command areas, and LGD villages.",
+    "demoBanner": "Demo network — synthetic canal capacities, losses, and curves overlaid on real LGD villages",
+    "unverifiedBanner": "Contains digitized_unverified features — validate before operational use",
+    "regionFilter": "Region District Scope",
+    "allLoadedDistricts": "All Accessible Regions",
+    "tabs": {
+      "map": "Map & Paths",
+      "schematic": "Logical Schematic",
+      "reservoirs": "Reservoirs",
+      "link": "Godavari–Krishna Link",
+      "constraints": "Legal & Env Limits",
+      "validation": "Validation Report"
+    },
+    "villagePathsHeading": "Click Village to Trace Feeder Paths",
+    "cumulativeLoss": "Cumulative Loss",
+    "bottleneckCap": "Bottleneck Capacity",
+    "liningLegend": "Lining: Cyan = Lined · Green = Partial · Amber = Unlined",
+    "schematicHint": "Click any node or edge to open telemetry details and admin editors.",
+    "reachBands": {
+      "head": "Head Reach",
+      "middle": "Middle Reach",
+      "tail": "Tail Reach"
+    },
+    "reservoirSliderLabel": "Release Scenario Preview (Display Only — No Operational Control)",
+    "readOnlyNotice": "Read-only visualization (approved real-time telemetry and optimizer plug in Next Steps).",
+    "addConstraintBtn": "Add Legal / Env Constraint",
+    "validationZoomBtn": "Zoom on Map",
+    "farmerSourceHeading": "My Village Water Source"
+  },
+  "demandUi": {
+    "navLink": "Crop Demand",
+    "eyebrow": "PHYSICS-FIRST FAO-56 + TIME-AWARE ML",
+    "title": "Crop-Water Demand & Stress Intelligence",
+    "subtitle": "Daily FAO-56 Penman-Monteith crop water requirements grossed up for network losses, plus non-agricultural reserves and transparent stress scoring.",
+    "demoBanner": "Demo data / Estimated — FAO-56 calculated on synthetic weather & crop acreage pending APWRD telemetry",
+    "mlWarningBanner": "Demo-trained: not field validated — ML refinement models compare against FAO-56 physics baseline",
+    "seasonLabel": "Season",
+    "scenarioLabel": "Rainfall Scenario",
+    "groupByLabel": "Aggregate By",
+    "scenarios": {
+      "dry": "Dry (P20)",
+      "normal": "Normal (P50)",
+      "wet": "Wet (P80)"
+    },
+    "tabs": {
+      "dashboard": "Demand Dashboard",
+      "village": "Village Detail",
+      "stress": "Stress Map",
+      "models": "ML Registry",
+      "crops": "Crop Kc Editor",
+      "health": "Data Health & Jobs"
+    },
+    "choroplethPerHa": "Demand per ha (m³/ha)",
+    "choroplethTotal": "Total Village Demand (m³)",
+    "showCalculation": "Show Calculation Drawer",
+    "whyThisDemand": "Why this demand?",
+    "activateModel": "Activate Model Version",
+    "recomputeBtn": "Queue Recomputation Job",
+    "farmerCardHeading": "This Week's Crop Water Need",
+    "farmerHowCalculated": "How is this calculated?",
+    "farmerHideCalculation": "Hide calculation details",
+    "farmerEstimatedNote": "Estimated weekly water requirement (m³)"
+  },
+  "optimizerUi": {
+    "navLink": "Optimizer & Q-Lab",
+    "eyebrow": "CLASSICAL MILP CORE + EXPERIMENTAL QAOA LAB",
+    "title": "Water Allocation Optimizer & Quantum Lab",
+    "subtitle": "Multi-period HiGHS MILP/LP optimization balancing drinking reserves, equity metrics, legal limits, and carry-over storage — with an experimental QAOA simulator lab.",
+    "recommendationNotice": "Recommendations only. Dam and canal operations remain under authorized human control.",
+    "demoBanner": "Demo data — operating on synthetic capacities, inflows, and crop demand pending APWRD integration",
+    "quantumDisclaimer": "QAOA is simulated on reduced instances and benchmarked against classical MILP. No quantum advantage is claimed.",
+    "tabs": {
+      "studio": "Run Studio",
+      "flow": "Flow Sankey",
+      "fairness": "Fairness & Scenarios",
+      "quantum": "Quantum Lab",
+      "benchmarks": "Benchmarks",
+      "approval": "Approval & Shadows"
+    },
+    "launchBtn": "Run Optimization",
+    "cancelBtn": "Cancel Run",
+    "compareBtn": "Compare Selected Runs",
+    "approveBtn": "Approve Recommendation",
+    "rejectBtn": "Reject Plan",
+    "farmerAllocHeading": "Weekly Planned Village Water Supply",
+    "farmerPlannedNote": "Planned allocation for your village this week (m³)",
+    "farmerStatusApproved": "Approved by Water Administrator",
+    "farmerStatusPending": "Pending Administrator Review",
+    "farmerStatusNone": "No Schedule Published Yet"
+  },
+  "adminPortal": {
+    "actions": {
+      "back": "Back",
+      "close": "Close",
+      "next": "Next",
+      "retry": "Retry",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "common": {
+      "hidden": "Hidden from farmers",
+      "published": "Published to farmers",
+      "pageOf": "Page {page} of {total}"
+    },
+    "notices": {
+      "humanControl": "Recommendations only. Dam and canal operations remain under authorized human control."
+    },
+    "provenance": {
+      "demo": "Demo data",
+      "demoWorkspace": "DEMO WORKSPACE",
+      "estimated": "Estimated",
+      "manual": "Manual entry",
+      "measured": "Measured",
+      "unverified": "Unverified"
+    },
+    "header": {
+      "adminPortalTag": "ADMIN PORTAL",
+      "allAndhraPradesh": "All Andhra Pradesh (Statewide)",
+      "profileSecurity": "Profile & 2FA Security",
+      "replayTour": "Replay Role Tour",
+      "runningJobs": "{count} optimizer job running",
+      "scopeLabel": "District / Project Scope",
+      "signOut": "Sign out",
+      "sseLive": "SSE LIVE",
+      "sseStandby": "SSE STANDBY",
+      "switchDark": "Switch to Ocean Dark theme",
+      "switchLight": "Switch to Office Light theme"
+    },
+    "nav": {
+      "allocations": "Allocations & Approvals",
+      "audit": "Audit Logs",
+      "collapseRail": "Collapse sidebar",
+      "demand": "Crop Demand & Stress",
+      "expandRail": "Expand sidebar",
+      "groundwater": "Groundwater & Sensors",
+      "imports": "Data Health & Imports",
+      "map": "GIS Map Workspace",
+      "network": "Physical Water Network",
+      "openMenu": "Open sidebar menu",
+      "optimizer": "Optimizer & Quantum Lab",
+      "overview": "Overview",
+      "publicLanding": "Public Site",
+      "railAriaLabel": "Administrator Portal Sidebar",
+      "reports": "Reports & Exports",
+      "requests": "Requests Queue",
+      "sectionMenu": "Operational Sections",
+      "settings": "Users & Settings",
+      "soilReports": "Soil Reports",
+      "transfers": "Transfer Scenarios",
+      "water": "Water Availability"
+    },
+    "notifications": {
+      "bellAriaLabel": "Open live notifications and alerts",
+      "drawerTitle": "Live Notifications & Alerts",
+      "empty": "No alerts or notifications at this moment.",
+      "evaluateError": "Failed to evaluate alert rules.",
+      "evaluateNow": "Run alert check",
+      "evaluatedCount": "Evaluated rules ({count} new alert(s) triggered).",
+      "markRead": "Mark read"
+    },
+    "palette": {
+      "hintArrows": "Up/Down to navigate, Enter to open",
+      "noMatches": "No matching sections, districts, or villages.",
+      "openButton": "Open Command Palette (Cmd/Ctrl+K)",
+      "placeholder": "Jump to screen, district LGD, or village name...",
+      "shortLabel": "Quick jump",
+      "title": "Command Palette"
+    },
+    "states": {
+      "accessDeniedBody": "Your active role ({role}) does not include server permission for {section}.",
+      "accessDeniedTitle": "Access Restricted by RBAC Policy",
+      "errorTitle": "Unable to load operational workspace",
+      "serverEnforcedNotice": "Enforced both in UI and server API RBAC policy."
+    },
+    "tour": {
+      "badge": "Role Guide: {role}",
+      "dialogLabel": "Administrator Portal Guided Tour",
+      "finish": "Start Working",
+      "skip": "Skip Tour",
+      "welcomeBody": "Welcome to Q-WATER AP. Every optimization run and report shows clear data provenance and remains strictly advisory under human control.",
+      "welcomeTitle": "Decision Support With Full Accountability",
+      "roles": {
+        "super_admin": {
+          "step1Body": "Manage administrator accounts, reset 2FA TOTP secrets, revoke active sessions, and configure governance thresholds under Users & Settings.",
+          "step1Title": "Governance, RBAC & Thresholds",
+          "step2Body": "Set two-person co-approval MCM thresholds and verify the SHA-256 append-only Audit Ledger anytime.",
+          "step2Title": "Audit Integrity & Alerts"
+        },
+        "water_admin": {
+          "step1Body": "Inspect live-vs-dead reservoir gauges, review SLA-flagged farmer water requests, and co-sign high-volume allocation plans.",
+          "step1Title": "District Water & Queue Sign-Off",
+          "step2Body": "Use Allocations & Approvals to compare plans village-by-village, export official Plan PDFs, or withdraw plans with documented reasons.",
+          "step2Title": "Two-Person Approval & Withdraw"
+        },
+        "analyst": {
+          "step1Body": "Launch FAO-56 demand scenarios, validate the canal network graph, run classical MILP and experimental QAOA simulations.",
+          "step1Title": "Hydrology, Demand & Quantum Lab",
+          "step2Body": "Generate comparative benchmarks and export PDF/XLSX/CSV technical briefs; formal approvals remain restricted to water_admin.",
+          "step2Title": "Scenario Evidence & Reports"
+        },
+        "auditor": {
+          "step1Body": "Verify tamper-evident SHA-256 hash chaining on append-only audit logs and inspect before/after configuration diffs.",
+          "step1Title": "Compliance & Chain Verification",
+          "step2Body": "Export audit records and governance reports in CSV, JSON, XLSX, or PDF formats.",
+          "step2Title": "Read-Only Statutory Exports"
+        }
+      }
+    },
+    "overview": {
+      "allClearBanner": "All governance queues and telemetry checks are currently clear.",
+      "allocatedTotal": "Total Allocated",
+      "approvedPlanHeading": "Active Approved Allocation Plan",
+      "attentionBanner": "{count} operational queue(s) need attention today.",
+      "auditRestrictedNotice": "Full audit ledger inspection is limited to auditor and super_admin roles.",
+      "daysRemainingEst": "Est. Net Supply",
+      "deadStorageLabel": "Dead Storage",
+      "fairnessReachTitle": "Head / Middle / Tail Reach Satisfaction",
+      "farmerVisibility": "Farmer Portal Visibility",
+      "fullMap": "Full GIS Map",
+      "giniIndex": "Gini Equity Index",
+      "greeting": "Operational Desk — {name}",
+      "hideMapPreview": "Hide map preview",
+      "inflowOutflow": "Inflow / Outflow",
+      "lazyMapPlaceholder": "Interactive Mandal & Reservoir map loads on demand to keep daily triage fast.",
+      "liveStorage": "Live Storage / Cap",
+      "loadMapPreview": "Load interactive stress map",
+      "netInflowStable": "Net inflow positive",
+      "noApprovedPlan": "No approved seasonal plan published in this scope yet.",
+      "noDataBody": "Connect or seed demo telemetry to populate the overview.",
+      "noDataTitle": "No Operational Snapshot",
+      "noReservoirsBody": "No reservoirs matched the current scope.",
+      "noReservoirsTitle": "No Reservoirs in Scope",
+      "openApprovals": "Review Allocations",
+      "openAuditLedger": "Open Audit Ledger",
+      "openWaterAvailability": "Reservoirs & Telemetry",
+      "recentAuditHeading": "Latest Governance Events",
+      "recentRunsHeading": "Recent Optimization Runs",
+      "reservoirHeading": "Reservoir Live-vs-Dead Storage Status",
+      "runCode": "Run Code",
+      "stressMapCaption": "Compact spatial context; click below or open Full GIS Map for full vector-tile layers.",
+      "stressMapHeading": "Spatial Stress & Supply Context",
+      "viewAll": "View all",
+      "viewFullTelemetry": "Open full telemetry",
+      "freshness": {
+        "fresh": "Fresh",
+        "missing": "Missing",
+        "stale": "Stale"
+      }
+    },
+    "water": {
+      "canalNameCol": "Canal Reach",
+      "canalsTableHeading": "Canal Observed Flow vs Design Capacity",
+      "designCapCol": "Design Capacity",
+      "emptyBody": "No reservoirs exist in the selected district scope.",
+      "emptyTitle": "No Reservoirs Found",
+      "forecast7d": "{scenario} scenario 7-day projected storage: {mcm} MCM",
+      "historyHeading": "Historical Telemetry & Outlook",
+      "inflowCusecsLabel": "Inflow (cusecs)",
+      "manualFormSubtitle": "Use only when automated SCADA/CWC feeds are delayed. Logged with 'manually_entered' flag.",
+      "manualFormTitle": "Manual Staff Gauge Telemetry Entry",
+      "manualSaved": "Recorded audited manual reading for {code}.",
+      "noYoyData": "No same-date prior-year records found yet.",
+      "normalFlow": "Within limits",
+      "observedFlowCol": "Observed Flow",
+      "outflowCusecsLabel": "Outflow (cusecs)",
+      "readOnlyManualNotice": "Manual telemetry submission is restricted to water_admin and super_admin.",
+      "reasonLabel": "Verification Reason & Source",
+      "reasonPlaceholder": "e.g., Field gauge staff verification due to CWC telemetry delay",
+      "recentReadings": "Recent Readings",
+      "statusCol": "Anomaly Status",
+      "storageMcmLabel": "Total Storage (MCM)",
+      "submitManualBtn": "Save Manual Observation",
+      "subtitle": "Monitor reservoir live storage above dead pool, year-over-year baselines, inflow scenarios, and canal anomalies.",
+      "title": "Water Availability & Reservoir Telemetry",
+      "utilizationCol": "Utilization %",
+      "waterLevelLabel": "Water Level (m)",
+      "yoyHeading": "Same-Date Last Year Comparison"
+    },
+    "allocations": {
+      "allStatuses": "All statuses",
+      "approveBtn": "Approve Recommendation",
+      "colCode": "Plan Code & Title",
+      "colScenario": "Season / Engine",
+      "colStatus": "Status",
+      "colVolume": "Allocated",
+      "commentPlaceholder": "Enter mandatory engineering/equity rationale (min 5 chars)...",
+      "emptyBody": "No allocation plans match the selected filters.",
+      "emptyTitle": "No Allocation Runs Found",
+      "exportPdfBtn": "Export Official Plan PDF",
+      "filterStatusLabel": "Filter by approval status",
+      "humanSignOffHeading": "Authorized Human Approval Decision",
+      "loadingDiff": "Calculating plan comparison diff...",
+      "noBaselineDiff": "Select a non-active plan to compare against the current approved baseline.",
+      "noSignaturesYet": "No immutable approval signatures recorded on this run yet.",
+      "openOptimizerBtn": "Open Optimizer Lab",
+      "rejectBtn": "Reject Plan",
+      "searchPlaceholder": "Search plan code, title, or solver...",
+      "secondSignOffBtn": "Co-Sign (2nd Approval)",
+      "statusUpdated": "Plan updated to status: {status}",
+      "subtitle": "Compare proposed plans against the published schedule, inspect immutable signatures, co-sign high-volume plans, or export Official Plan PDFs.",
+      "title": "Allocations & Approvals Console",
+      "twoPersonReq": "Sign-Off Progress",
+      "waterAdminOnlyNotice": "Formal approve, reject, and withdraw actions require an in-scope water_admin account.",
+      "withdrawBtn": "Withdraw Plan (Mandatory Reason)",
+      "tabs": {
+        "approvals": "Approval Chain",
+        "diff": "Diff vs Approved",
+        "villages": "Village Schedule"
+      }
+    },
+    "requests": {
+      "allTypes": "All request types",
+      "bulkAckBtn": "Mark Under Review",
+      "bulkNotesPlaceholder": "Bulk review note...",
+      "bulkSaved": "Updated {count} request(s) in bulk.",
+      "colRef": "Reference & Village",
+      "colSla": "SLA Age",
+      "colStatus": "Status",
+      "colType": "Type",
+      "decisionLabel": "Official Decision",
+      "emptyBody": "No farmer water requests match the current filter.",
+      "emptyTitle": "Request Queue Empty",
+      "filterStatusLabel": "Filter request status",
+      "filterTypeLabel": "Filter request type",
+      "notesLabel": "Review Justification",
+      "notesPlaceholder": "Document field check findings or sluice schedule update...",
+      "readOnlyNotice": "Only in-scope water_admin users can record official request decisions.",
+      "reviewSaved": "Updated request {code}.",
+      "searchPlaceholder": "Search ref code or village...",
+      "selectedCount": "{count} selected",
+      "slaBreach": "SLA BREACH",
+      "submitReviewBtn": "Record Decision",
+      "subtitle": "Triage farmer shortage and repair requests with 48h SLA tracking and village demand vs approved supply context.",
+      "title": "Farmer Requests Triage Queue",
+      "villageApprovedLabel": "Current Approved Supply",
+      "villageDemandLabel": "Estimated Seasonal Demand"
+    },
+    "soil": {
+      "emptyBody": "No soil laboratory reports are currently awaiting verification.",
+      "emptyTitle": "Soil Verification Queue Empty",
+      "extractedHeading": "Assistive Fields (Verify Manually)",
+      "ocrPlaceholderNote": "Uploaded soil health card scan preview (verify extracted values below).",
+      "subtitle": "Inspect farmer soil reports with assistive lab field placeholders and record manual administrator verification.",
+      "title": "Soil Reports Verification Queue",
+      "verifiedSaved": "Verified soil report {code}.",
+      "verifySubmitBtn": "Record Soil Verification",
+      "ocrPreviewNote": "Uploaded soil health card scan preview (verify extracted values below)."
+    },
+    "shells": {
+      "configuredCorridors": "Configured Inter-Basin Corridors",
+      "groundwaterBody": "Groundwater depth piezometers, DWLR telemetry, water-table fluctuation recharge estimation, and IoT ingestion are active.",
+      "groundwaterTitle": "Groundwater & Automated Sensors",
+      "gwCard1Body": "GroundwaterObservation time-series and spatial village linkage track depth-to-water readings.",
+      "gwCard1Title": "Piezometer Time Series",
+      "gwCard2Body": "Ingest verified borehole CSV logs via the Guided Import Wizard or automated MQTT/HTTP ingestion.",
+      "gwCard2Title": "CSV & MQTT Ingestion Active",
+      "gwCard3Body": "Water-table fluctuation estimates and data quality review feed the basin stress index.",
+      "gwCard3Title": "Conjunctive Stress Analytics",
+      "openNetworkGraph": "Inspect Physical Network",
+      "prompt10Badge": "TELEMETRY ACTIVE",
+      "prompt9Badge": "TRANSFER MODEL ACTIVE",
+      "recentTelemetryFeeds": "Recent Sensor & Ingestion Health",
+      "transfersBody": "Godavari–Krishna inter-basin transfer corridors, tribunal ceilings, sensitivity curves, and Pareto trade-offs are active.",
+      "transfersTitle": "Inter-Basin Transfer Scenarios",
+      "tribunalConstraints": "Enforced Legal & Environmental Ceilings",
+      "uploadGroundwaterCsv": "Upload Groundwater CSV",
+      "liveModuleBadge": "LIVE MODULE ACTIVE"
+    },
+    "reports": {
+      "createScheduleTitle": "Schedule Automated Dispatch",
+      "cronLabel": "Cron Schedule (UTC)",
+      "dispatchedConsole": "Triggered report dispatch via Console Email Mock Provider (logged cleanly).",
+      "formatLabel": "Format",
+      "lastSent": "Last dispatched",
+      "recipientsLabel": "Recipients (comma-separated)",
+      "saveScheduleBtn": "Create Email Schedule",
+      "scenarioLabel": "Hydrology Scenario",
+      "scheduleCreated": "Created scheduled report dispatch.",
+      "scheduleNameLabel": "Schedule Title",
+      "scheduleRestricted": "Creating or triggering email dispatches is restricted to water_admin and super_admin.",
+      "schedulesHeading": "Scheduled Governance Dispatches",
+      "seasonLabel": "Crop Season",
+      "subtitle": "Generate verifiable PDF, XLSX, and CSV official reports stamped with governance disclaimers and data provenance.",
+      "templateLabel": "Report Template",
+      "title": "Official Reports & Scheduled Exports",
+      "triggerNowBtn": "Run Dispatch Now"
+    },
+    "audit": {
+      "allOutcomes": "All outcomes",
+      "allRoles": "All roles",
+      "chainBroken": "Hash chain discrepancy detected at entry #{entryId}.",
+      "chainIntact": "Tamper-evident hash chain intact across {count} audited ledger entries.",
+      "colAction": "Action",
+      "colActor": "Actor Role",
+      "colOutcome": "Outcome",
+      "colTime": "Timestamp",
+      "detailDrawerTitle": "Event & Before/After Payload",
+      "emptyBody": "No audit entries match the current filter.",
+      "emptyTitle": "No Matching Audit Entries",
+      "latestHash": "Latest SHA-256 Digest",
+      "reverifyBtn": "Re-Verify Hash Chain",
+      "searchPlaceholder": "Search action, resource, IP...",
+      "selectRowPrompt": "Select any ledger row to inspect cryptographic hashes and payload diff.",
+      "showingCount": "Showing {count} of {total} entries",
+      "subtitle": "Inspect the immutable append-only compliance ledger, verify cryptographic links, and export evidence.",
+      "title": "Append-Only Audit Ledger"
+    },
+    "imports": {
+      "commitSuccess": "Import committed cleanly (+{inserted} inserted, {updated} updated).",
+      "confirmCommitBtn": "Confirm & Commit Valid Rows",
+      "datasetTypeLabel": "Target Dataset Schema",
+      "filenameLabel": "Source Filename",
+      "healthHeading": "Connector Health & Provenance Ledger",
+      "ignoreColumn": "-- Ignore column --",
+      "jobHistoryTitle": "Import Job Ledger & Safe Rollback",
+      "mapColumnsBody": "Map incoming CSV headers to validated Q-WATER AP target columns before dry-run checks.",
+      "markIsDemo": "Flag rows as synthetic/demo data (is_demo=true)",
+      "nextMapBtn": "Next: Map Columns",
+      "previewCounts": "Validated {valid} of {total} rows ({errors} row error(s)).",
+      "readOnlyWizard": "Analyst accounts may inspect provenance feeds; CSV ingestion & rollback require water_admin or super_admin.",
+      "recordsIngested": "{records} record(s) ingested · {missing} missing field(s)",
+      "rollbackBtn": "Rollback Job",
+      "rollbackSuccess": "Safely rolled back imported rows from {file}.",
+      "startNewBtn": "Start New Import",
+      "step1": "1. Upload",
+      "step2": "2. Map Columns",
+      "step3": "3. Preview & Commit",
+      "subtitle": "Audit connector freshness and ingest validated CSV datasets with row-level dry-run diff and safe rollback.",
+      "title": "Data Health & Guided Import Wizard",
+      "uploadCsvLabel": "Upload CSV File (optional)",
+      "validateDryRunBtn": "Validate & Preview Diff",
+      "validationErrorsHeading": "Row Validation Findings (Invalid rows skipped cleanly)",
+      "wizardTitle": "Guided CSV Import Wizard"
+    },
+    "settings": {
+      "createOfficialBtn": "Provision Official + TOTP",
+      "disableBtn": "Disable",
+      "disableRuleBtn": "Pause Rule",
+      "districtScopeLabel": "Assigned District Scope",
+      "emailLabel": "Official Email",
+      "enableBtn": "Enable",
+      "enableRuleBtn": "Enable Rule",
+      "forceSignoutBtn": "Force Sign-Out",
+      "fullNameLabel": "Full Name",
+      "inviteTitle": "Invite Official Account",
+      "newTotpTitle": "New TOTP Secret Issued for {email}",
+      "passwordLabel": "Initial Password (min 12 chars)",
+      "reset2faBtn": "Reset 2FA",
+      "roleLabel": "RBAC Role",
+      "rosterTitle": "Portal Accounts & Sessions",
+      "ruleSaved": "Updated alert rule {code}.",
+      "searchUsersPlaceholder": "Filter name, email, or role...",
+      "settingSaved": "Updated system parameter {key}.",
+      "subtitle": "Super-administrator console for accounts, 2FA TOTP recovery, session revocation, governance thresholds, and alert rules.",
+      "title": "Users, Roles & Governance Settings",
+      "twoFaResetDone": "Reset TOTP 2FA secret and revoked sessions for {email}.",
+      "userCreated": "Provisioned official account for {email}.",
+      "tabs": {
+        "alerts": "Alert Rules",
+        "parameters": "System Parameters",
+        "users": "Users & 2FA",
+        "failedJobs": "Failed Jobs & DLQ"
+      }
+    }
+  },
+  "farmerPortal": {
+    "controlNotice": "Dam and canal gates stay under irrigation officer control. Plans shown here are official schedules or estimates.",
+    "demoBadge": "Demo data",
+    "estimatedBadge": "Estimated",
+    "offlineBanner": "No internet — showing last saved plan ({time}). Saved request drafts will send once signal returns.",
+    "pendingSyncBtn": "Sync {count} saved draft(s) now",
+    "largeTextToggle": "Large Text",
+    "highContrastToggle": "High Contrast",
+    "voiceHelpPlaceholder": "Voice & Text Assistant",
+    "nav": {
+      "home": "Home",
+      "request": "Ask Water",
+      "notices": "Notices",
+      "privacy": "Settings",
+      "map": "Map"
+    },
+    "onboarding": {
+      "title": "Welcome to Q-WATER AP",
+      "chooseLang": "Choose your language",
+      "villageLabel": "Your linked village",
+      "parcelPlaceholder": "Optional survey / patta number",
+      "acresPlaceholder": "Acres (optional)",
+      "cropsPlaceholder": "Main crop (e.g., Paddy, Cotton)",
+      "soilPlaceholder": "Soil type (e.g., Clay Loam, Black Cotton)",
+      "consentText": "I understand my village and request info is used only to plan irrigation turns and verify water requests.",
+      "saveStartBtn": "Save & Continue",
+      "skipBtn": "Skip optional farm details"
+    },
+    "cards": {
+      "canalTitle": "My Village Water Source",
+      "reachHead": "Head reach (early canal section)",
+      "reachMiddle": "Middle reach",
+      "reachTail": "Tail reach (far end of canal)",
+      "planTitle": "Planned Village Water This Week",
+      "planTankers": "About {tankers} water tankers ({acres} acre-inches)",
+      "planNeedPct": "{pct}% of estimated weekly need",
+      "noPlanYet": "No approved weekly canal plan is published yet.",
+      "weekTimeline": "4-Week Outlook",
+      "cropNeedTitle": "Estimated Weekly Crop Need",
+      "weatherTitle": "Rain & Moisture (7 Days)",
+      "rainLabel": "Rainfall",
+      "moistureLabel": "Soil Moisture",
+      "stressLabel": "Moisture Status",
+      "askWaterCta": "Ask for more water",
+      "uploadSoilCta": "Upload Soil Health Card",
+      "myRequestsTitle": "My Water Requests",
+      "mySoilTitle": "My Soil Health Cards",
+      "noticesTitle": "Office Notices",
+      "verifiedBadge": "Verified Farmer",
+      "pendingBadge": "Officer Verification Pending — you can still save drafts or request verification"
+    },
+    "requestFlow": {
+      "title": "Ask for Extra Irrigation Water",
+      "stepOf": "Step {step} of 4",
+      "q1Title": "Why do you need extra water?",
+      "q2Title": "Which crop & how much land?",
+      "q3Title": "Attach Soil Card or Field Photo (Optional)",
+      "q4Title": "Check details & Send",
+      "nextBtn": "Next",
+      "backBtn": "Back",
+      "saveDraftBtn": "Save Draft",
+      "submitBtn": "Send Request",
+      "reasons": {
+        "crop_stage_critical": "Crop at flowering or grain-fill stage",
+        "delayed_canal_supply": "Canal water arrived late / tail-end shortage",
+        "low_rainfall": "Low rainfall in this period",
+        "pump_failure": "Lift / pump interruption",
+        "canal_repair": "Canal gate or bund repair needed",
+        "verification": "Verify my farmer & village account"
+      },
+      "cropNameLabel": "Main crop",
+      "acresLabel": "Affected acres",
+      "volumeLabel": "Extra water estimate (tanker loads / m³)",
+      "urgencyLabel": "Situation",
+      "detailsLabel": "Short note (location / culvert / turn)",
+      "soilRetakeTitle": "Let's take a clearer photo",
+      "soilUseAnyway": "Save anyway and type pH manually",
+      "soilConfirmTitle": "Check the values we read from your card",
+      "confirmSoilBtn": "Confirm Card Values",
+      "gpsToggle": "Include current farm location pin (optional)",
+      "withdrawBtn": "Withdraw",
+      "replyInfoBtn": "Reply to Officer Question"
+    },
+    "privacy": {
+      "title": "Language, Access & Privacy Settings",
+      "whatWeCollect": "What is stored: your mobile number (encrypted), village link, optional crop/land notes, water requests, and uploaded cards.",
+      "whoCanSee": "Who can view it: only you and authorized irrigation officers assigned to your district. Farmers never see another farmer's records.",
+      "downloadBtn": "Download My Data (JSON)",
+      "deleteTitle": "Request Account Data Deletion",
+      "deleteBtn": "Submit Deletion Request",
+      "savePrefsBtn": "Save Preferences"
+    },
+    "notifications": {
+      "title": "Messages & Alert Settings",
+      "markAllRead": "Mark all read",
+      "channelsTitle": "How we message you",
+      "quietHoursLabel": "Quiet hours (10 PM – 6 AM no non-urgent alerts)"
+    }
+  },
+  "transferModule": {
+    "title": "Godavari–Krishna Inter-Basin Transfer Scenarios",
+    "subtitle": "Symmetric decision support evaluating Godavari donor security and Krishna shortage relief against a first-class No Transfer baseline.",
+    "persistentNotice": "Scenario analysis only. Water transfer decisions and operations remain with authorized authorities.",
+    "demoBadge": "Demo data",
+    "estimatedBadge": "Estimated",
+    "readOnlyAuditor": "Read-only audit view. Analysts build scenarios; Water Admins mark discussion candidates or generate briefs.",
+    "analystNoApprove": "Analyst mode: you can create and run scenarios. Marking for discussion and generating briefs requires Water Admin.",
+    "tabs": {
+      "overview": "Comparison & Impact",
+      "charts": "Trajectories & Sensitivity",
+      "compliance": "Legal & Matrix",
+      "builder": "Scenario Builder",
+      "spatialSplit": "Dual-Basin Flow",
+      "spatialMap": "GIS Corridor Map",
+      "spatialSchematic": "Logical Schematic"
+    },
+    "basins": {
+      "godavariTitle": "Godavari Basin (Source / Donor)",
+      "godavariRole": "Polavaram / Pattiseema Donor Balance",
+      "krishnaTitle": "Krishna Basin (Receiving)",
+      "krishnaRole": "Prakasam Barrage & Receiving Command",
+      "initialStorage": "Initial Storage",
+      "endStorage": "End Storage",
+      "carryOverMargin": "Carry-Over Margin",
+      "essentialSat": "Drinking & Delta Sat.",
+      "minLiveStorage": "Min Live Storage",
+      "totalDemand": "Total Demand",
+      "unmetDeficit": "Unmet Deficit",
+      "overallSat": "Demand Met",
+      "tailReachSat": "Tail-Reach Met",
+      "fairnessGini": "Fairness (Gini)"
+    },
+    "flow": {
+      "transferVolume": "Diversion Volume",
+      "meanFlow": "Mean Discharge",
+      "conveyanceLoss": "Conveyance Loss",
+      "pumpEnergy": "Lift / Pump Energy",
+      "zeroTransferNote": "Baseline No Transfer (0.00 TMC): both basins operate solely on native storage & inflows."
+    },
+    "comparison": {
+      "heading": "Scenario Family Comparison",
+      "baselineTag": "First-Class Baseline",
+      "valueOfTransferHeading": "Paired Value of Transfer (vs No Transfer)",
+      "gainLabel": "GAIN",
+      "costLabel": "COST",
+      "neutralLabel": "UNCHANGED",
+      "noBaselineNote": "Primary baseline scenario — all transfer options below are measured against this row."
+    },
+    "status": {
+      "feasible": "Feasible",
+      "infeasible": "Infeasible",
+      "constraint_not_defined": "Constraint Not Defined",
+      "analysis_only": "Analysis Only",
+      "recommended_for_discussion": "Recommended for Discussion",
+      "presented_to_authority": "Presented to Authority"
+    },
+    "charts": {
+      "weeklyHeading": "Weekly Transfer Schedule (TMC & Flow)",
+      "trajectoryHeading": "Synchronized Basin Storage Trajectories",
+      "paretoHeading": "Basin Trade-Off Pareto Frontier",
+      "sensitivityHeading": "Sensitivity & Tipping Points",
+      "inflowAxis": "Godavari Inflow (%)",
+      "capacityAxis": "Link Capacity (%)",
+      "demandAxis": "Demand Surge (%)",
+      "tippingHeading": "Solver-Verified Tipping Points",
+      "securityIndex": "Godavari Security Index (%)",
+      "shortageRelief": "Krishna Shortage Relief (%)",
+      "matrixHeading": "3×3 Dual-Basin Inflow Matrix & Risk Summary"
+    },
+    "governance": {
+      "downloadBrief": "Download Decision Brief (PDF)",
+      "markRecommended": "Mark Recommended for Discussion",
+      "presentToAuthority": "Record Presented to Authority",
+      "rationaleLabel": "Policy & Hydrological Rationale (Required)",
+      "authorityLabel": "Authority / Committee Name",
+      "notesLabel": "Meeting Submission Notes",
+      "submitBtn": "Confirm & Audit",
+      "cancelBtn": "Cancel",
+      "rationalePlaceholder": "Document why this scenario balances Godavari carry-over safety and Krishna drought relief...",
+      "authorityPlaceholder": "e.g., AP Water Resources Review Committee"
+    },
+    "compliance": {
+      "heading": "Tribunal Awards, Environmental Flow & Drinking Reserves",
+      "missingBlockedTitle": "Blocked from Feasible Status — Missing Legal Constraints",
+      "missingBlockedBody": "Transfer feasibility cannot be claimed without defined tribunal, environmental flow, and drinking reserve constraints with source citations.",
+      "explanationsHeading": "Binding Constraint Explanations",
+      "whatNeedsToChange": "What Would Need to Change",
+      "assumptionsHeading": "Input Assumptions & Data Quality Ledger",
+      "sourceDoc": "Source Document",
+      "limitSummary": "Legal / Policy Limit",
+      "observedSummary": "Scenario Value"
+    },
+    "builder": {
+      "heading": "Configure Inter-Basin Transfer Scenario Set",
+      "newSetBtn": "New Scenario Set",
+      "closeBuilderBtn": "Close Builder",
+      "titleLabel": "Scenario Set Title",
+      "seasonLabel": "Season",
+      "horizonLabel": "Horizon (Weeks)",
+      "yearLabel": "Year",
+      "inflowModeLabel": "Hydrology Mode",
+      "godavariInflowLabel": "Godavari Inflow",
+      "krishnaInflowLabel": "Krishna Inflow",
+      "presetLabel": "Policy Objective Preset",
+      "objectiveModeLabel": "Optimization Method",
+      "policyDisclosure": "Policy Judgment Disclosure",
+      "weightsHeading": "Explicit Objective Weights",
+      "linksLabel": "Transfer Corridors",
+      "legalLabel": "Enforced Legal & Tribunal Constraints",
+      "donorFloorLabel": "Godavari Donor Protection Floor",
+      "carryOverLabel": "Carry-Over Reserve Fraction",
+      "opHoursLabel": "Pumping Hours / Week",
+      "minRunToggle": "Enforce minimum continuous run length",
+      "minRunWeeksLabel": "Min Run Weeks",
+      "userProfileLabel": "Manual Weekly Transfer Profile (MCM/week, comma-separated)",
+      "createAndRunBtn": "Create & Solve All 5 Scenarios",
+      "saveDraftBtn": "Save Draft Set",
+      "precheckReady": "Spatial network, storages & demands ready.",
+      "precheckBlocked": "Pre-check failed — missing required spatial or demand data.",
+      "precheckMissingConstraints": "Warning: missing required legal constraints — scenarios will run but be blocked from Feasible status."
+    }
+  },
+  "iotGroundwater": {
+    "pageTitle": "Groundwater Analytics & IoT Sensor Network",
+    "pageSubtitle": "Real-time validated piezometers, canal flow meters, soil probes, Kriging/IDW interpolation, caveated recharge estimation & alert thresholds.",
+    "safetyBanner": "Sensor readings pass automated QC checks before analytics; recharge volumes are labeled 'Rough Estimate (Indicative Only)' and require calibrated parameters.",
+    "tabs": {
+      "fleetMap": "Sensor Map & Fleet",
+      "analytics": "Groundwater & Recharge",
+      "qcAlerts": "QC Queue, Alerts & Export",
+      "assistantStats": "Assistant Analytics"
+    },
+    "fleetHealth": "Live Network Health",
+    "online": "Online",
+    "silent": "Silent",
+    "faulty": "Faulty",
+    "maintenance": "Maintenance",
+    "exportCsv": "Export Telemetry CSV",
+    "exportXlsx": "Export Telemetry XLSX",
+    "evaluateAlerts": "Evaluate IoT Alert Rules",
+    "qcQueueHeading": "Automated QC Review Queue (Suspect & Bad Readings)",
+    "accept": "Accept",
+    "reject": "Reject",
+    "annotate": "Annotate",
+    "calibrationHeading": "Apply Calibration Curve (Raw Preserved)",
+    "rechargeHeading": "Groundwater Recharge Estimation (Rough Estimate Only)",
+    "missingParamsTitle": "Recharge Volume Blocked — Missing Hydrogeological Parameters",
+    "krigingMethod": "Ordinary Kriging",
+    "idwMethod": "IDW Interpolation",
+    "feedbackLoopHeading": "Command Area Supply-to-Groundwater Feedback Loop (Read-Only)",
+    "farmerGwHeading": "Groundwater Near Your Village",
+    "farmerGwSub": "Measured direction vs last season (validated stations only)",
+    "farmerSoilHeading": "Soil Moisture Status",
+    "noNearbyMeasurement": "No nearby measurement available"
+  },
+  "assistantUi": {
+    "farmerTitle": "Voice & Text Water Guide",
+    "officialTitle": "Read-Only Official Assistant",
+    "disclaimer": "Informational assistant only. Never invents numbers, approves allocations, or controls gates.",
+    "micListen": "Tap to Speak",
+    "micListening": "Listening… Tap to Stop",
+    "handsFree": "Hands-free",
+    "lowBandwidth": "Low-bandwidth text mode",
+    "speedLabel": "Voice speed",
+    "askPlaceholder": "Ask about village water, soil moisture, groundwater or request status…",
+    "sendBtn": "Send",
+    "sourcePrefix": "Source",
+    "openPrefillBtn": "Open Pre-Filled Request Form (Requires Your Confirmation)",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "wrong": "Wrong / Issue",
+    "chipsFarmer": {
+      "q1": "How much water is allocated to my village?",
+      "q2": "How is groundwater near my village?",
+      "q3": "What is my soil moisture status?",
+      "q4": "Check my additional water request status",
+      "q5": "Prepare a new additional water request"
+    },
+    "micUnavailable": "Browser speech recognition is unavailable here; type your question or tap a quick button below.",
+    "micPermissionDenied": "Microphone access was blocked or speech service is unreachable; please allow mic permission or type below.",
+    "micNoSpeech": "No clear speech was heard. Tap the microphone and speak again, or use typed / quick questions.",
+    "listeningPrompt": "Listening… speak in English, Telugu, Hindi or Tamil."
+  }
+}

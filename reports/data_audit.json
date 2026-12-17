@@ -1,0 +1,3991 @@
+{
+  "generated_at_utc": "2026-12-11T14:49:09.132602+00:00",
+  "datasets_dir": "/Users/nithishkumarreddy/Documents/qaic/datasets",
+  "hierarchy_reference": {
+    "prompt2_districts": 26,
+    "prompt2_mandals": 669,
+    "prompt2_villages": 527,
+    "full_ap_lgd_numeric_villages": 17382,
+    "full_ap_lgd_all_codes": 17397,
+    "non_numeric_lgd_examples": [
+      "804064N003",
+      "804064N005",
+      "804064N004",
+      "804064N002",
+      "582798N003",
+      "582798N001",
+      "804064N001",
+      "804064N007",
+      "804064N009",
+      "804064N008"
+    ]
+  },
+  "summary": {
+    "total_files": 35,
+    "total_size_mb": 134.6,
+    "bundle_checksum_sha256": "4e2de4b52f01c56ddcf06c22c3fe5e1d5ce8d398ff1c593f3863e7cd90bf62e3",
+    "by_category": {
+      "other": {
+        "files": 12,
+        "total_rows": 297,
+        "synthetic_files": 2
+      },
+      "canal network": {
+        "files": 11,
+        "total_rows": 761,
+        "synthetic_files": 0
+      },
+      "boundaries": {
+        "files": 4,
+        "total_rows": 36812,
+        "synthetic_files": 0
+      },
+      "rainfall": {
+        "files": 2,
+        "total_rows": 17935,
+        "synthetic_files": 0
+      },
+      "groundwater": {
+        "files": 1,
+        "total_rows": 45003,
+        "synthetic_files": 0
+      },
+      "canal flow": {
+        "files": 2,
+        "total_rows": 720,
+        "synthetic_files": 2
+      },
+      "crop area": {
+        "files": 3,
+        "total_rows": 1325,
+        "synthetic_files": 1
+      }
+    }
+  },
+  "model_readiness": {
+    "Model A (Crop-Water Demand)": {
+      "trainable": true,
+      "status": "TRAINABLE_SURROGATE",
+      "is_demo_trained": true,
+      "reason": "No metered irrigation delivery labels or historical daily weather (temp/wind/humidity/solar) exist in /datasets, and village_crop_acreage.csv carries *_SYNTHETIC_STATE_TEMPLATE. However, real rainfall stations + real FAO-56/ANGRAU crop Kc/calendars + canal network exist, supporting a clearly labelled FAO-56-derived surrogate model driven by real rainfall observations (temperature/ET0 climatology inferred and documented).",
+      "missing_for_field_validation": [
+        "Daily weather observations (Tmin, Tmax, RH, wind, solar radiation from NASA POWER / IMD / ERA5)",
+        "Measured canal/outlet metered delivery volumes at village level (without _SYNTHETIC_DEMO)",
+        "Non-synthetic e-Panta / Adangal village_crop_acreage extract across all villages"
+      ]
+    },
+    "Model B (Water-Stress Estimator)": {
+      "trainable": false,
+      "status": "NOT_TRAINABLE_KEEP_RULE_BASED",
+      "is_demo_trained": true,
+      "reason": "Zero real stress labels (yield loss, drought declarations, or crop-condition reports) exist in /datasets. NDVI/satellite files=0, soil files=0. Per protocol, do NOT train a supervised model; retain the transparent Prompt 5 rule-based WSI.",
+      "missing_for_field_validation": [
+        "Labelled drought / crop-stress / yield-loss ground truth by village and season",
+        "Sentinel-2 NDVI & soil moisture time series per village"
+      ]
+    },
+    "Model C (Rainfall & Reservoir-Inflow Trend)": {
+      "trainable": true,
+      "status": "TRAINABLE_RAINFALL_REAL_ONLY_NO_INFLOW",
+      "is_demo_trained": false,
+      "reason": "Real rainfall observations exist (17,935 station rows from 2021-01-02 to 2025-12-19), allowing seasonal rainfall trend + Dry/Normal/Wet percentile estimation (with explicit <20-year record warning: ~4.9 years available). Reservoir time-series files: 0 (only 8 static FRL anchors in reservoir_storage_curves.csv); therefore NO reservoir-inflow ML model is trained from /datasets.",
+      "missing_for_field_validation": [
+        "20+ years (minimum 10\u201320+ yr) historical daily/monthly IMD gridded rainfall series",
+        "Historical daily reservoir inflow/outflow/storage series (e.g., APWRIMS / NWDP Srisailam, Nagarjuna Sagar, Polavaram CSVs)"
+      ]
+    },
+    "Model D (Canal Loss & Delivery Calibration)": {
+      "trainable": false,
+      "status": "NOT_TRAINABLE_MISSING_PAIRED_GAUGES",
+      "is_demo_trained": true,
+      "reason": "Canal flow files (2 CSVs) are 100% synthetic (720 rows tagged *_SYNTHETIC_DEMO) and record single-point regulator/outlet flows without paired real upstream-vs-downstream reach discharge gauges.",
+      "missing_for_field_validation": [
+        "Paired real upstream head-regulator and downstream reach/outlet discharge time series per canal reach"
+      ]
+    },
+    "Model E (Groundwater Trend & Forecasting)": {
+      "trainable": true,
+      "status": "TRAINABLE_REAL_OBSERVATIONS",
+      "is_demo_trained": false,
+      "reason": "Real AP Groundwater Department series exists: 45,003 rows (2021-01-01 to 2023-07-02) across 13 erstwhile AP districts, supporting Mann-Kendall trend + Sen's slope + seasonal baseline + short-horizon forecasting with uncertainty. Actual span stops mid-2023 despite filename 2021_2025; station density & join gaps are explicitly documented.",
+      "missing_for_field_validation": [
+        "2024\u20132025 continuation and 10+ year decadal groundwater series for long-horizon trend stability",
+        "Specific yield (Sy) & lithology per piezometer for hydrogeological recharge (handled separately in Prompt 10)"
+      ]
+    },
+    "Model F (Soil Report OCR)": {
+      "trainable": false,
+      "status": "NOT_TRAINABLE_NO_REAL_IMAGES",
+      "is_demo_trained": true,
+      "reason": "Real soil report images/ground-truth files in /datasets: 0. Zero real reports present; existing Prompt 8 synthetic benchmark remains demo-validated only.",
+      "missing_for_field_validation": [
+        "Consented, human-annotated Soil Health Card images/PDFs in Telugu, English, Hindi, Tamil with ground-truth JSON"
+      ]
+    },
+    "Model G (Request-Evidence Ranker)": {
+      "trainable": false,
+      "status": "NOT_TRAINABLE_NO_OUTCOMES",
+      "is_demo_trained": true,
+      "reason": "Past farmer water request outcome files in /datasets: 0. Retain the Prompt 8 transparent rule-based evidence checker.",
+      "missing_for_field_validation": [
+        "Historical water request logs with administrator review decisions (approved / partially_approved / rejected) & evidence metadata"
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "AP_Member2_Guide_Submission_Package/Member2_AP_Infrastructure_Dataset_Report.docx",
+      "format": "docx",
+      "size_bytes": 43745,
+      "sha256": "fa88d6ec90f50042187aa168dd23837ec24bcc297da6b4999da15a438fb97332",
+      "row_count": 0,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/Member2_AP_Infrastructure_Dataset_Report.pdf",
+      "format": "pdf",
+      "size_bytes": 12734,
+      "sha256": "6f0faa6f970974c8d5938ee471a73de1cd2812561cd36a1687a02c743ce85942",
+      "row_count": 0,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/barrages.geojson",
+      "format": "geojson",
+      "size_bytes": 3163,
+      "sha256": "e2cb60b32f1d0ab03e601f081077c8195e044793712faac56eab5103f30db352",
+      "row_count": 3,
+      "columns": [
+        {
+          "name": "asset_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "river",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "official_asset_code",
+          "dtype": "str",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "latitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "longitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "coordinate_note",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "purpose",
+          "dtype": "str",
+          "missing_count": 2,
+          "missing_rate": 0.6667
+        },
+        {
+          "name": "ayacut_acres",
+          "dtype": "float64",
+          "missing_count": 2,
+          "missing_rate": 0.6667
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source_url",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "coordinate_reference_system",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "year_of_completion",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "type",
+          "dtype": "str",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "height_m",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "length_m",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "gross_storage_mcm",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "live_storage_mcm",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        },
+        {
+          "name": "spillway_design_discharge_cumecs",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.3333
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [
+        "cumecs (m3/s)",
+        "m"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 0,
+        "geometry_types": {
+          "Point": 3
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 3,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/canals.geojson",
+      "format": "geojson",
+      "size_bytes": 9855,
+      "sha256": "8ea4a5a4d5c2231837edd8f9cb19b9d9a9828ac7b6dc2daf9ec78a456424fbe3",
+      "row_count": 13,
+      "columns": [
+        {
+          "name": "asset_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "local_name_telugu",
+          "dtype": "object",
+          "missing_count": 13,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "project",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "river",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "length_km",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "design_discharge_cumecs",
+          "dtype": "float64",
+          "missing_count": 13,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "lining_status",
+          "dtype": "str",
+          "missing_count": 10,
+          "missing_rate": 0.7692
+        },
+        {
+          "name": "command_area_ha",
+          "dtype": "float64",
+          "missing_count": 11,
+          "missing_rate": 0.8462
+        },
+        {
+          "name": "command_area_note",
+          "dtype": "str",
+          "missing_count": 11,
+          "missing_rate": 0.8462
+        },
+        {
+          "name": "districts",
+          "dtype": "str",
+          "missing_count": 8,
+          "missing_rate": 0.6154
+        },
+        {
+          "name": "parent_asset",
+          "dtype": "str",
+          "missing_count": 10,
+          "missing_rate": 0.7692
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source_url",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "data_scope_note",
+          "dtype": "str",
+          "missing_count": 4,
+          "missing_rate": 0.3077
+        },
+        {
+          "name": "design_discharge_cusecs",
+          "dtype": "float64",
+          "missing_count": 3,
+          "missing_rate": 0.2308
+        },
+        {
+          "name": "command_area_acres",
+          "dtype": "float64",
+          "missing_count": 10,
+          "missing_rate": 0.7692
+        },
+        {
+          "name": "bed_width_m",
+          "dtype": "float64",
+          "missing_count": 12,
+          "missing_rate": 0.9231
+        },
+        {
+          "name": "full_supply_depth_m",
+          "dtype": "float64",
+          "missing_count": 12,
+          "missing_rate": 0.9231
+        },
+        {
+          "name": "water_allocation_tmc",
+          "dtype": "float64",
+          "missing_count": 12,
+          "missing_rate": 0.9231
+        },
+        {
+          "name": "command_area_lakh_acres",
+          "dtype": "float64",
+          "missing_count": 6,
+          "missing_rate": 0.4615
+        },
+        {
+          "name": "design_discharge_unit",
+          "dtype": "str",
+          "missing_count": 5,
+          "missing_rate": 0.3846
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [
+        "cumecs (m3/s)",
+        "cusecs (ft3/s)",
+        "ha",
+        "km",
+        "m"
+      ],
+      "unit_inconsistencies": [
+        "Mixed volumetric flow units (cusecs and cumecs)",
+        "13/13 GeoJSON features have null geometry"
+      ],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 13,
+        "geometry_types": {
+          "null": 13
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 13,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/drains.geojson",
+      "format": "geojson",
+      "size_bytes": 2468,
+      "sha256": "db94968a5dd386d3354d8389abdb18d42db3141f2d6a1d0bd75577eb8e7158c7",
+      "row_count": 3,
+      "columns": [
+        {
+          "name": "asset_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "drain_class",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "count",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "division",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "coverage",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "individual_names_available",
+          "dtype": "bool",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source_url",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "total_length_km",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "data_scope_note",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [
+        "km"
+      ],
+      "unit_inconsistencies": [
+        "3/3 GeoJSON features have null geometry"
+      ],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 3,
+        "geometry_types": {
+          "null": 3
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 3,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/infrastructure_sources.txt",
+      "format": "txt",
+      "size_bytes": 7678,
+      "sha256": "1706aa91a445072ebd184b3cdf2f0089382c5cda5d1d112c886affbf887ef14b",
+      "row_count": 135,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/reservoir_storage_curves.csv",
+      "format": "csv",
+      "size_bytes": 1571,
+      "sha256": "63477d6547967a664b98aaec9ac7b304d3d4373e7db2718eb0f420be80c0a6e8",
+      "row_count": 8,
+      "columns": [
+        {
+          "name": "reservoir_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "river",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "reference_point",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "water_level_m",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "area_ha",
+          "dtype": "float64",
+          "missing_count": 8,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "storage_value",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "storage_unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source_date_or_basis",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "data_note",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [
+        "MCM",
+        "ha",
+        "m"
+      ],
+      "unit_inconsistencies": [
+        "Contains MCM values in table rows while data_note cites BCM; not full elevation-area-capacity curves"
+      ],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": true,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 8,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "AP_Member2_Guide_Submission_Package/reservoirs.geojson",
+      "format": "geojson",
+      "size_bytes": 8002,
+      "sha256": "c4bfa48e4dc2a260ae459abd965e847956bbf0bbb55c1bd57e873ca359fa55ad",
+      "row_count": 8,
+      "columns": [
+        {
+          "name": "asset_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "river",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "frl_m",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "live_capacity_bcm",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "live_capacity_mcm",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "hydel_mw",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.125
+        },
+        {
+          "name": "latitude",
+          "dtype": "float64",
+          "missing_count": 7,
+          "missing_rate": 0.875
+        },
+        {
+          "name": "longitude",
+          "dtype": "float64",
+          "missing_count": 7,
+          "missing_rate": 0.875
+        },
+        {
+          "name": "dead_storage",
+          "dtype": "object",
+          "missing_count": 8,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "gross_capacity",
+          "dtype": "object",
+          "missing_count": 8,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "maximum_release",
+          "dtype": "object",
+          "missing_count": 8,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "official_asset_code",
+          "dtype": "str",
+          "missing_count": 7,
+          "missing_rate": 0.875
+        },
+        {
+          "name": "data_note",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source_url",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "hydel_capacity_mw_note",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "geometry_status",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [
+        "m"
+      ],
+      "unit_inconsistencies": [
+        "7/8 GeoJSON features have null geometry"
+      ],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 7,
+        "geometry_types": {
+          "null": 7,
+          "Point": 1
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 8,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "LGD_Villages.geojson",
+      "format": "geojson",
+      "size_bytes": 93614217,
+      "sha256": "3afaa5298d876ba853c4c020f77e61aae52429fe5c11ab195b6032751fec7710",
+      "row_count": 18050,
+      "columns": [
+        {
+          "name": "state_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_name",
+          "dtype": "str",
+          "missing_count": 15,
+          "missing_rate": 0.0008
+        },
+        {
+          "name": "village_category",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd",
+          "dtype": "str",
+          "missing_count": 555,
+          "missing_rate": 0.0307
+        }
+      ],
+      "category": "boundaries",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 26,
+        "mandals_count": 686,
+        "villages_count": 17397,
+        "link_key": "village_lgd"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 178,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 0,
+        "geometry_types": {
+          "Polygon": 18008,
+          "MultiPolygon": 42
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd",
+        "row_count": 18050,
+        "prompt2_exact_lgd_matches": 488,
+        "prompt2_exact_lgd_rate": 0.027,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 17495,
+        "full_lgd_exact_rate": 0.9693,
+        "non_numeric_lgd_rows": 15,
+        "unmatched_examples": [
+          "non_numeric:804064N003",
+          "non_numeric:804064N005",
+          "non_numeric:804064N004",
+          "non_numeric:804064N002",
+          "LGD 586463",
+          "LGD 586445",
+          "LGD 586440",
+          "LGD 586446"
+        ]
+      },
+      "usable_for": {
+        "spatial_joins": "YES \u2014 official AP 26 districts / mandals / villages LGD lookup and polygons."
+      }
+    },
+    {
+      "path": "b3b73a8e-31e1-4017-9de3-f94e91e17200.csv",
+      "format": "csv",
+      "size_bytes": 2705126,
+      "sha256": "883c6285e9d219452f649b8d23db50fd3673cc42b0cc4d32cf8eeedd04428623",
+      "row_count": 15919,
+      "columns": [
+        {
+          "name": "_id",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "SlNo",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Station",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Agency",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "State LGD Code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "State",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "District LGD Code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "District",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Tehsil",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Block",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Village",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "River",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Basin",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Tributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Subtributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "SubSubtributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Local River",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Latitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Longitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Data Acquisition Time",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Manual Daily Rainfall (mm)",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "rainfall",
+      "time_coverage": {
+        "start": "2021-01-02T08:30:00+00:00",
+        "end": "2025-11-22T08:00:00+00:00",
+        "frequency": "daily (rainy-day / station event logs)",
+        "valid_timestamps": 15919
+      },
+      "spatial_coverage": {
+        "districts_count": 13,
+        "mandals_count": 126,
+        "villages_count": 0,
+        "stations_count": 147,
+        "lat_range": [
+          13.3347,
+          18.9903
+        ],
+        "lon_range": [
+          76.8831,
+          84.4917
+        ],
+        "link_key": "Village"
+      },
+      "units": [
+        "mm"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "Manual Daily Rainfall (mm)": 382
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [
+          "Zero-rainfall days omitted (min=0.10 mm across 15,919 rows); active-window zero-filling required before averaging."
+        ],
+        "encoding": {
+          "utf8_bom_present": true,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "Village",
+        "row_count": 15919,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_c_rainfall": "YES \u2014 real 2021\u20132025 rainfall station observations (use station/mandal aggregation).",
+        "model_b_stress_context": "PARTIAL \u2014 provides real rainfall component for rule-based stress index."
+      }
+    },
+    {
+      "path": "districts.geojson",
+      "format": "geojson",
+      "size_bytes": 8183074,
+      "sha256": "dce6c9f1feb591c8d94a6e5aaced224b89ecab6ace219f1ce3cef60b7d54eb82",
+      "row_count": 26,
+      "columns": [
+        {
+          "name": "district_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "state_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_category",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "boundaries",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 26,
+        "mandals_count": 26,
+        "villages_count": 26,
+        "link_key": "village_lgd"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 0,
+        "geometry_types": {
+          "MultiPolygon": 9,
+          "Polygon": 17
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd",
+        "row_count": 26,
+        "prompt2_exact_lgd_matches": 1,
+        "prompt2_exact_lgd_rate": 0.0385,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 26,
+        "full_lgd_exact_rate": 1.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580978",
+          "LGD 581320",
+          "LGD 586112",
+          "LGD 587433",
+          "LGD 588756",
+          "LGD 590004",
+          "LGD 590540",
+          "LGD 591912"
+        ]
+      },
+      "usable_for": {
+        "spatial_joins": "YES \u2014 official AP 26 districts / mandals / villages LGD lookup and polygons."
+      }
+    },
+    {
+      "path": "gwl_manual_quarterly_andhra_pradesh_gw_ap_2021_2025.csv",
+      "format": "csv",
+      "size_bytes": 6470331,
+      "sha256": "2f098d2ee0dad2f2f968fd7f042f9461caacabfbd9d3ea75b57c236da992d987",
+      "row_count": 45003,
+      "columns": [
+        {
+          "name": "SlNo",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Station",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Agency",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "State LGD Code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "State",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "District LGD Code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "District",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Tehsil",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Block",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Village",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "River",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Basin",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Tributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Subtributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "SubSubtributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Local River",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Latitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Longitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "RL_MSL",
+          "dtype": "float64",
+          "missing_count": 45003,
+          "missing_rate": 1.0
+        },
+        {
+          "name": "Data Acquisition Time",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Groundwater Level Quarterly Manual (meter)",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "groundwater",
+      "time_coverage": {
+        "start": "2021-01-01T08:00:00+00:00",
+        "end": "2023-07-02T10:00:00+00:00",
+        "frequency": "quarterly / seasonal manual readings",
+        "valid_timestamps": 45003
+      },
+      "spatial_coverage": {
+        "districts_count": 13,
+        "mandals_count": 21,
+        "villages_count": 0,
+        "stations_count": 1230,
+        "lat_range": [
+          12.8014,
+          19.1074
+        ],
+        "lon_range": [
+          76.8239,
+          84.69
+        ],
+        "link_key": "Village"
+      },
+      "units": [
+        "m"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "Groundwater Level Quarterly Manual (meter)": 1523
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [
+          "Filename says 2021_2025 but actual timestamps stop at 2023-07-02 (45,003 rows across 13 erstwhile districts).",
+          "4 negative depth readings (artesian/above-GL or datum offset); clamped/flagged, never treated as recharge."
+        ],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "Village",
+        "row_count": 45003,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 76,
+        "full_lgd_exact_rate": 0.0017,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "Khambampadu",
+          "Cheravalli_1",
+          "cheravalli_2",
+          "Rudravaram (APCBTMP)",
+          "Ramasingaram",
+          "Matsyapuri",
+          "Manchikalapudi",
+          "Surepalli"
+        ]
+      },
+      "usable_for": {
+        "model_e_groundwater": "YES \u2014 real 2021\u20132025 piezometer/well depth series across 26 AP districts.",
+        "model_b_stress_context": "PARTIAL \u2014 provides groundwater trend component for rule-based stress index."
+      }
+    },
+    {
+      "path": "mandals.geojson",
+      "format": "geojson",
+      "size_bytes": 27567586,
+      "sha256": "b74672032189fd54d9411945796befec376ec6de14e8c20ee726cadb9b0b3eaf",
+      "row_count": 686,
+      "columns": [
+        {
+          "name": "mandal_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "state_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_category",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_names",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "boundaries",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 26,
+        "mandals_count": 686,
+        "villages_count": 674,
+        "link_key": "village_lgd"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 0,
+        "geometry_types": {
+          "Polygon": 629,
+          "MultiPolygon": 57
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd",
+        "row_count": 686,
+        "prompt2_exact_lgd_matches": 25,
+        "prompt2_exact_lgd_rate": 0.0364,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 686,
+        "full_lgd_exact_rate": 1.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 579132",
+          "LGD 579206",
+          "LGD 579279",
+          "LGD 579307",
+          "LGD 579317",
+          "LGD 579925",
+          "LGD 579976",
+          "LGD 580075"
+        ]
+      },
+      "usable_for": {
+        "spatial_joins": "YES \u2014 official AP 26 districts / mandals / villages LGD lookup and polygons."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/ayacut_commands.geojson",
+      "format": "geojson",
+      "size_bytes": 176542,
+      "sha256": "0183763086a94ce80639d774236732f8cd42dfeb871ce4cceaeef6874dddab5c",
+      "row_count": 178,
+      "columns": [
+        {
+          "name": "command_block_id",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "outlet_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "ayacut_ha",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "geometry_status",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 19,
+        "mandals_count": 0,
+        "villages_count": 157,
+        "link_key": "village_lgd_code"
+      },
+      "units": [
+        "ha"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "ayacut_ha": 12
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 0,
+        "geometry_types": {
+          "Polygon": 178
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd_code",
+        "row_count": 178,
+        "prompt2_exact_lgd_matches": 8,
+        "prompt2_exact_lgd_rate": 0.0449,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 176,
+        "full_lgd_exact_rate": 0.9888,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580601",
+          "LGD 580602",
+          "LGD 581201",
+          "LGD 581801",
+          "LGD 583601",
+          "LGD 584201",
+          "LGD 585401",
+          "LGD 586601"
+        ]
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/canal_hydraulics.csv",
+      "format": "csv",
+      "size_bytes": 30625,
+      "sha256": "d789b5126fe797303e6682220cdbea371d73f456858dae7fa9bac84dcbc9e43d",
+      "row_count": 178,
+      "columns": [
+        {
+          "name": "edge_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "from_node_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "to_node_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "design_discharge_cumecs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "loss_coefficient",
+          "dtype": "float64",
+          "missing_count": 109,
+          "missing_rate": 0.6124
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "canal_code"
+      },
+      "units": [
+        "cumecs (m3/s)"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "design_discharge_cumecs": 8
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "canal_code",
+        "row_count": 178,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_d_canal_loss": "NO for calibration (design norms & partially missing loss coefficients, zero paired upstream/downstream flows).",
+        "network_constraints": "YES \u2014 design hydraulic parameters & legal tribunal constraints."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/canal_losses.csv",
+      "format": "csv",
+      "size_bytes": 1554,
+      "sha256": "4f041f22a28f2c062ca1af961880a9050bb22f6ba010485ca4627b20232166fc",
+      "row_count": 6,
+      "columns": [
+        {
+          "name": "loss_record_id",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_code_or_class",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "seepage_rate_value",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "seepage_unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "loss_coefficient_km",
+          "dtype": "float64",
+          "missing_count": 1,
+          "missing_rate": 0.1667
+        },
+        {
+          "name": "coefficient_unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source_document",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "evidence_notes",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [
+        "cumecs_per_million_sqm_wetted_area",
+        "fraction_per_km_norm",
+        "km"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 6,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_d_canal_loss": "NO for calibration (design norms & partially missing loss coefficients, zero paired upstream/downstream flows).",
+        "network_constraints": "YES \u2014 design hydraulic parameters & legal tribunal constraints."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/environmental_constraints.csv",
+      "format": "csv",
+      "size_bytes": 1496,
+      "sha256": "71f1eeaad44c7ae47000b91328d55d3c235eeac0630c69636b60ad063207c9c0",
+      "row_count": 8,
+      "columns": [
+        {
+          "name": "constraint_id",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "basin_or_node_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "constraint_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "limit_value",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "enforcement_rule",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "legal_source_document",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [
+        "TMC_per_water_year",
+        "cumecs",
+        "feet_MSL",
+        "percent_live_storage"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 8,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_d_canal_loss": "NO for calibration (design norms & partially missing loss coefficients, zero paired upstream/downstream flows).",
+        "network_constraints": "YES \u2014 design hydraulic parameters & legal tribunal constraints."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/sluice_outlets.geojson",
+      "format": "geojson",
+      "size_bytes": 110954,
+      "sha256": "e15a588abf03953a0aa2560b41986ad7fb1d8b7d145b371935fb443ba69ebe01",
+      "row_count": 178,
+      "columns": [
+        {
+          "name": "outlet_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "design_discharge_cumecs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "ayacut_ha",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "coordinate_status",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "static spatial inventory",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 19,
+        "mandals_count": 0,
+        "villages_count": 157,
+        "link_key": "village_lgd_code"
+      },
+      "units": [
+        "cumecs (m3/s)",
+        "ha"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "design_discharge_cumecs": 8,
+          "ayacut_ha": 12
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "null_geometry_features": 0,
+        "geometry_types": {
+          "Point": 178
+        },
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd_code",
+        "row_count": 178,
+        "prompt2_exact_lgd_matches": 8,
+        "prompt2_exact_lgd_rate": 0.0449,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 176,
+        "full_lgd_exact_rate": 0.9888,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580601",
+          "LGD 580602",
+          "LGD 581201",
+          "LGD 581801",
+          "LGD 583601",
+          "LGD 584201",
+          "LGD 585401",
+          "LGD 586601"
+        ]
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/source_document_register.csv",
+      "format": "csv",
+      "size_bytes": 882,
+      "sha256": "44a63b608bdb3d21abbf6a1c422f5a23aff30e03c0efc488580162820ead5a44",
+      "row_count": 4,
+      "columns": [
+        {
+          "name": "doc_id",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "document_title",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "issuing_authority",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "publication_year",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "target_deliverables",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence_level",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "governance_notes",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 4,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/tribunal_awards/GWDT_award_abstract_AP.txt",
+      "format": "txt",
+      "size_bytes": 125,
+      "sha256": "4f0707c3ad8adcf741d41450225d5a033c0e08b6f693897d7a8980535053dfa0",
+      "row_count": 1,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/tribunal_awards/KWDT_award_abstract_AP.txt",
+      "format": "txt",
+      "size_bytes": 157,
+      "sha256": "7c733d3f31871c749d3d107dd6be2a9c06247dde570a4b8f24d3082638e9a368",
+      "row_count": 1,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/tribunal_awards/VWDT_award_abstract_AP.txt",
+      "format": "txt",
+      "size_bytes": 85,
+      "sha256": "9437011a2da88850e45a073dc3d0268892ef0ff5b2fb1110549c91fe9662f601",
+      "row_count": 1,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "member3_ap_178_canals/village_outlet_mapping.csv",
+      "format": "csv",
+      "size_bytes": 24930,
+      "sha256": "4ae70aa573b6af6b266a497dda4cac03123283f8e7c92bd909f67993fb8e62aa",
+      "row_count": 178,
+      "columns": [
+        {
+          "name": "outlet_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "design_discharge_cumecs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "ayacut_ha",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "confidence",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal network",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 157,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "village_lgd_code"
+      },
+      "units": [
+        "cumecs (m3/s)",
+        "ha"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "design_discharge_cumecs": 8,
+          "ayacut_ha": 12
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd_code",
+        "row_count": 178,
+        "prompt2_exact_lgd_matches": 8,
+        "prompt2_exact_lgd_rate": 0.0449,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 176,
+        "full_lgd_exact_rate": 0.9888,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580601",
+          "LGD 580602",
+          "LGD 581201",
+          "LGD 581801",
+          "LGD 583601",
+          "LGD 584201",
+          "LGD 585401",
+          "LGD 586601"
+        ]
+      },
+      "usable_for": {
+        "context_only": "Preliminary inventory / metadata / text documentation."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/agriculture_sources.txt",
+      "format": "txt",
+      "size_bytes": 3108,
+      "sha256": "3934215e721219be54ad03022b7218e1581f219247a235ba026bd24e2963343e",
+      "row_count": 53,
+      "columns": [],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": "documentation",
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 0,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0
+      },
+      "usable_for": {
+        "documentation": "Governance, provenance notes, or legal tribunal abstract."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/canal_observations.csv",
+      "format": "csv",
+      "size_bytes": 68416,
+      "sha256": "ff3f92860f786993514d3e4d237fef2f48b78ace188b7a981ab9bdb794424918",
+      "row_count": 570,
+      "columns": [
+        {
+          "name": "canal_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "observed_at",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "flow_cusecs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "station_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal flow",
+      "time_coverage": {
+        "start": "2024-07-01T00:30:00+00:00",
+        "end": "2024-07-30T00:30:00+00:00",
+        "frequency": "daily",
+        "valid_timestamps": 570
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 19,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "canal_code"
+      },
+      "units": [
+        "cusecs (ft3/s)"
+      ],
+      "unit_inconsistencies": [
+        "Canal/outlet telemetry in cusecs; Member 3 design capacities in cumecs (requires 1 cumec = 35.3147 cusecs normalization)"
+      ],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 570,
+        "is_purely_synthetic": true,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "canal_code",
+        "row_count": 570,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "all_models": "DEMO ONLY \u2014 tagged *_SYNTHETIC_DEMO / *_SYNTHETIC_STATE_TEMPLATE in source; never claim as field-measured."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/crop_kc_stages.csv",
+      "format": "csv",
+      "size_bytes": 2540,
+      "sha256": "14bfe5fcdff0d27695b3f9298d6c29ac98fc14e89e0db6787f85e8d0bc1767ba",
+      "row_count": 25,
+      "columns": [
+        {
+          "name": "crop_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "crop_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "irrigation_method",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "application_efficiency_ea",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "kc_init",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "kc_mid",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "kc_end",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "stage_init_days",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "stage_dev_days",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "stage_mid_days",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "stage_late_days",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "crop area",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 25,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_a_fao56_reference": "YES \u2014 authoritative FAO-56 / ANGRAU / DAFW / JJM / ICAR reference tables."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/district_sowing_calendars.csv",
+      "format": "csv",
+      "size_bytes": 13252,
+      "sha256": "e918f6723cd341b8218947302ea837f84da9a92007db75b113d5f8c4cbe64c35",
+      "row_count": 130,
+      "columns": [
+        {
+          "name": "district_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "agro_climatic_zone",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "season",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "crop_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "sowing_start_mmdd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "sowing_end_mmdd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "harvest_start_mmdd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "harvest_end_mmdd",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "crop area",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 26,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "district_lgd_code"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "district_lgd_code",
+        "row_count": 130,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 130,
+        "prompt2_district_lgd_rate": 1.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_a_fao56_reference": "YES \u2014 authoritative FAO-56 / ANGRAU / DAFW / JJM / ICAR reference tables."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/drinking_water_norms.csv",
+      "format": "csv",
+      "size_bytes": 704,
+      "sha256": "6a0cab49178961546417cb13a0223878873f4b7633836ccac9eb6d0170e4f6d2",
+      "row_count": 6,
+      "columns": [
+        {
+          "name": "category_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "description",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "norm_value",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "summer_peak_factor",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [
+        "LPCD",
+        "LPCD_per_student"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 6,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_a_fao56_reference": "YES \u2014 authoritative FAO-56 / ANGRAU / DAFW / JJM / ICAR reference tables."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/industrial_demand.csv",
+      "format": "csv",
+      "size_bytes": 1743,
+      "sha256": "bc4910379e9fc904ac7001f10672195820c88ac7db0ede153b7225ee4edbc0e7",
+      "row_count": 12,
+      "columns": [
+        {
+          "name": "industry_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "industry_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "allocated_demand",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "operating_pattern",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 12,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "district_lgd_code"
+      },
+      "units": [
+        "KLD"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 12,
+        "is_purely_synthetic": true,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "district_lgd_code",
+        "row_count": 12,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 12,
+        "prompt2_district_lgd_rate": 1.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "all_models": "DEMO ONLY \u2014 tagged *_SYNTHETIC_DEMO / *_SYNTHETIC_STATE_TEMPLATE in source; never claim as field-measured."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/livestock_demand.csv",
+      "format": "csv",
+      "size_bytes": 524,
+      "sha256": "18b98d2c422de209f3440c1b03cd0f082e298e46527d84120712ef66b944b11a",
+      "row_count": 6,
+      "columns": [
+        {
+          "name": "livestock_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "species_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "daily_water_norm",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "unit",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 0,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "none"
+      },
+      "units": [
+        "LPD_per_bird",
+        "LPD_per_head"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "none",
+        "row_count": 6,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_district_lgd_matches": 0,
+        "prompt2_district_lgd_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "unmatched_examples": []
+      },
+      "usable_for": {
+        "model_a_fao56_reference": "YES \u2014 authoritative FAO-56 / ANGRAU / DAFW / JJM / ICAR reference tables."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/outlet_observations.csv",
+      "format": "csv",
+      "size_bytes": 22127,
+      "sha256": "5a5b31bafd205247cfadfb22ed687f7d44c003752efe88fd8d3a82a74434d1b2",
+      "row_count": 150,
+      "columns": [
+        {
+          "name": "outlet_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "canal_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "observed_at",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "gate_opening_pct",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "discharge_cusecs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "measurement_method",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "canal flow",
+      "time_coverage": {
+        "start": "2024-07-01T00:30:00+00:00",
+        "end": "2024-07-15T00:30:00+00:00",
+        "frequency": "daily",
+        "valid_timestamps": 150
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 10,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "village_lgd_code"
+      },
+      "units": [
+        "cusecs (ft3/s)"
+      ],
+      "unit_inconsistencies": [
+        "Canal/outlet telemetry in cusecs; Member 3 design capacities in cumecs (requires 1 cumec = 35.3147 cusecs normalization)"
+      ],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 150,
+        "is_purely_synthetic": true,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd_code",
+        "row_count": 150,
+        "prompt2_exact_lgd_matches": 15,
+        "prompt2_exact_lgd_rate": 0.1,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 150,
+        "full_lgd_exact_rate": 1.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580601",
+          "LGD 584201",
+          "LGD 586601",
+          "LGD 587801",
+          "LGD 588401",
+          "LGD 590801",
+          "LGD 596112",
+          "LGD 594401"
+        ]
+      },
+      "usable_for": {
+        "all_models": "DEMO ONLY \u2014 tagged *_SYNTHETIC_DEMO / *_SYNTHETIC_STATE_TEMPLATE in source; never claim as field-measured."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/village_crop_acreage.csv",
+      "format": "csv",
+      "size_bytes": 113782,
+      "sha256": "0549daed2b15a36e05006296c330b1cddf11f097c9ae620d539e5232984985c0",
+      "row_count": 1170,
+      "columns": [
+        {
+          "name": "village_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "season",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "crop_code",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "year",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "area_ha",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "irrigated_area_ha",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "crop area",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 0,
+        "mandals_count": 0,
+        "villages_count": 78,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "village_lgd_code"
+      },
+      "units": [
+        "ha"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 1170,
+        "is_purely_synthetic": true,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd_code",
+        "row_count": 1170,
+        "prompt2_exact_lgd_matches": 45,
+        "prompt2_exact_lgd_rate": 0.0385,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 1170,
+        "full_lgd_exact_rate": 1.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580601",
+          "LGD 580602",
+          "LGD 580603",
+          "LGD 581201",
+          "LGD 581202",
+          "LGD 581203",
+          "LGD 581801",
+          "LGD 581802"
+        ]
+      },
+      "usable_for": {
+        "all_models": "DEMO ONLY \u2014 tagged *_SYNTHETIC_DEMO / *_SYNTHETIC_STATE_TEMPLATE in source; never claim as field-measured."
+      }
+    },
+    {
+      "path": "member5_ap_statewide_dataset/village_population.csv",
+      "format": "csv",
+      "size_bytes": 8994,
+      "sha256": "7eab4db767d47b83cea2e59c67217648d0ea75699d94504545b854933ca0b9c7",
+      "row_count": 78,
+      "columns": [
+        {
+          "name": "village_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_lgd_code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_name",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "census_base_year",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "census_2011_population",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "households_count",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "projected_2026_population",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "jjm_fhtc_coverage_pct",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "source",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "other",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 26,
+        "mandals_count": 0,
+        "villages_count": 78,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "village_lgd_code"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 78,
+        "is_purely_synthetic": true,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd_code",
+        "row_count": 78,
+        "prompt2_exact_lgd_matches": 3,
+        "prompt2_exact_lgd_rate": 0.0385,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 78,
+        "full_lgd_exact_rate": 1.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "LGD 580601",
+          "LGD 580602",
+          "LGD 580603",
+          "LGD 581201",
+          "LGD 581202",
+          "LGD 581203",
+          "LGD 581801",
+          "LGD 581802"
+        ]
+      },
+      "usable_for": {
+        "all_models": "DEMO ONLY \u2014 tagged *_SYNTHETIC_DEMO / *_SYNTHETIC_STATE_TEMPLATE in source; never claim as field-measured."
+      }
+    },
+    {
+      "path": "rainfall_tel_hr_andhra_pradesh_gw_ap_2021_2025.csv",
+      "format": "csv",
+      "size_bytes": 359621,
+      "sha256": "06b0b3715730a099750387f568522cd8e5a0d437e6d419056b03c9341cc863fe",
+      "row_count": 2016,
+      "columns": [
+        {
+          "name": "SlNo",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Station",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Agency",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "State LGD Code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "State",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "District LGD Code",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "District",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Tehsil",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Block",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Village",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "River",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Basin",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Tributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Subtributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "SubSubtributary",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Local River",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Latitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Longitude",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Data Acquisition Time",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "Telemetry Hourly Rainfall (mm)",
+          "dtype": "float64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "rainfall",
+      "time_coverage": {
+        "start": "2021-10-28T16:00:00+00:00",
+        "end": "2025-12-19T15:00:00+00:00",
+        "frequency": "hourly (event/station telemetry)",
+        "valid_timestamps": 2016
+      },
+      "spatial_coverage": {
+        "districts_count": 2,
+        "mandals_count": 2,
+        "villages_count": 0,
+        "stations_count": 2,
+        "lat_range": [
+          15.7506,
+          16.3814
+        ],
+        "lon_range": [
+          78.0668,
+          80.853
+        ],
+        "link_key": "Village"
+      },
+      "units": [
+        "mm"
+      ],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 0,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {
+          "Telemetry Hourly Rainfall (mm)": 150
+        },
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "Village",
+        "row_count": 2016,
+        "prompt2_exact_lgd_matches": 0,
+        "prompt2_exact_lgd_rate": 0.0,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 0,
+        "full_lgd_exact_rate": 0.0,
+        "non_numeric_lgd_rows": 0,
+        "unmatched_examples": [
+          "Kurnool",
+          "Gandigunta-1"
+        ]
+      },
+      "usable_for": {
+        "model_c_rainfall": "YES \u2014 real 2021\u20132025 rainfall station observations (use station/mandal aggregation).",
+        "model_b_stress_context": "PARTIAL \u2014 provides real rainfall component for rule-based stress index."
+      }
+    },
+    {
+      "path": "village_lgd_mapping.csv",
+      "format": "csv",
+      "size_bytes": 1561689,
+      "sha256": "60f6d4a89318386042cafb17ea5424465d525c4ac4f3379ecc75f7fba90ec605",
+      "row_count": 18050,
+      "columns": [
+        {
+          "name": "state_lgd",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "district_lgd",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_lgd",
+          "dtype": "int64",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "mandal_type",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_name",
+          "dtype": "str",
+          "missing_count": 15,
+          "missing_rate": 0.0008
+        },
+        {
+          "name": "village_category",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "village_lgd",
+          "dtype": "str",
+          "missing_count": 555,
+          "missing_rate": 0.0307
+        },
+        {
+          "name": "lgd_status",
+          "dtype": "str",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        },
+        {
+          "name": "duplicate_village_lgd",
+          "dtype": "bool",
+          "missing_count": 0,
+          "missing_rate": 0.0
+        }
+      ],
+      "category": "boundaries",
+      "time_coverage": {
+        "start": null,
+        "end": null,
+        "frequency": null,
+        "valid_timestamps": 0
+      },
+      "spatial_coverage": {
+        "districts_count": 26,
+        "mandals_count": 686,
+        "villages_count": 17397,
+        "stations_count": 0,
+        "lat_range": null,
+        "lon_range": null,
+        "link_key": "village_lgd"
+      },
+      "units": [],
+      "unit_inconsistencies": [],
+      "quality": {
+        "duplicate_rows": 178,
+        "impossible_values": [],
+        "extreme_3iqr_outliers": {},
+        "synthetic_or_demo_rows": 0,
+        "is_purely_synthetic": false,
+        "audit_notes": [],
+        "encoding": {
+          "utf8_bom_present": false,
+          "telugu_script_columns": [],
+          "mojibake_sample_hits": 0
+        }
+      },
+      "join_quality": {
+        "link_key": "village_lgd",
+        "row_count": 18050,
+        "prompt2_exact_lgd_matches": 488,
+        "prompt2_exact_lgd_rate": 0.027,
+        "prompt2_fuzzy_name_matches": 0,
+        "prompt2_fuzzy_name_rate": 0.0,
+        "full_lgd_exact_matches": 17495,
+        "full_lgd_exact_rate": 0.9693,
+        "non_numeric_lgd_rows": 15,
+        "unmatched_examples": [
+          "non_numeric:804064N003",
+          "non_numeric:804064N005",
+          "non_numeric:804064N004",
+          "non_numeric:804064N002",
+          "LGD 586463",
+          "LGD 586445",
+          "LGD 586440",
+          "LGD 586446"
+        ]
+      },
+      "usable_for": {
+        "spatial_joins": "YES \u2014 official AP 26 districts / mandals / villages LGD lookup and polygons."
+      }
+    }
+  ]
+}

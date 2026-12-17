@@ -1,0 +1,10 @@
+# Topic-level ACL template enforced both at Mosquitto broker and FastAPI ingestion guard
+user qwater_ingestor
+topic read qwater/ap/#
+topic write qwater/ap/+/devices/+/ack
+
+# Pattern binds username (%u) to its own device_code topic hierarchy across districts
+pattern readwrite qwater/ap/+/devices/%u/telemetry
+pattern write qwater/ap/+/devices/%u/health
+pattern read qwater/ap/+/devices/%u/ack
+pattern write qwater/ap/+/gateways/%u/batch

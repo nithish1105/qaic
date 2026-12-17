@@ -1,0 +1,125 @@
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-qwater_ap}
+      POSTGRES_USER: ${POSTGRES_USER:-qwater}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replace-with-local-dev-postgres-password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - qwater-postgres:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qwater} -d ${POSTGRES_DB:-qwater_ap}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - qwater-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./server
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      MOBILE_HMAC_KEY: ${MOBILE_HMAC_KEY:-}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-qwater}:${POSTGRES_PASSWORD:-replace-with-local-dev-postgres-password}@postgres:5432/${POSTGRES_DB:-qwater_ap}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:3005}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SMS_PROVIDER: ${SMS_PROVIDER:-console}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      UPLOAD_DIR: /app/uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      BOUNDARY_DATA_DIR: /data/boundaries
+      MQTT_BROKER_HOST: ${MQTT_BROKER_HOST:-mosquitto}
+      MQTT_BROKER_PORT: ${MQTT_BROKER_PORT:-1883}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_ADMIN_TOTP_SECRET: ${SEED_ADMIN_TOTP_SECRET:-}
+    volumes:
+      - qwater-uploads:/app/uploads
+      - ./frontend/public/data:/data/boundaries:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build: ./server
+    command: ["arq", "app.worker.WorkerSettings"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      MOBILE_HMAC_KEY: ${MOBILE_HMAC_KEY:-}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-qwater}:${POSTGRES_PASSWORD:-replace-with-local-dev-postgres-password}@postgres:5432/${POSTGRES_DB:-qwater_ap}
+      REDIS_URL: redis://redis:6379/0
+      MQTT_BROKER_HOST: ${MQTT_BROKER_HOST:-mosquitto}
+      MQTT_BROKER_PORT: ${MQTT_BROKER_PORT:-1883}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:8883:8883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - qwater-mosquitto-data:/mosquitto/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_MAP_STYLE: ${NEXT_PUBLIC_MAP_STYLE:-}
+        NEXT_PUBLIC_APSAC_WMS_URL: ${NEXT_PUBLIC_APSAC_WMS_URL:-}
+        NEXT_PUBLIC_APSAC_WMS_LAYER: ${NEXT_PUBLIC_APSAC_WMS_LAYER:-}
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  qwater-postgres:
+  qwater-redis:
+  qwater-uploads:
+  qwater-mosquitto-data:

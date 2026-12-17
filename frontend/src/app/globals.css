@@ -1,0 +1,336 @@
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+:root {
+  --q-ocean-deep: #04121f;
+  --q-ocean-mid: #071a2c;
+  --q-ocean-elevated: #0b243b;
+  --q-aqua: #2de2e6;
+  --q-teal: #0fa3b1;
+  --q-paddy: #7bd389;
+  --q-amber: #ffb454;
+  --q-ink: #ecf6fa;
+  --q-ink-muted: #9bb4c7;
+  --q-hairline: rgba(143, 214, 232, 0.14);
+  /* Operational portal surface tokens (dark default matching Q-WATER AP ocean studio theme) */
+  --qp-bg: #04121f;
+  --qp-rail: #051626;
+  --qp-card: #071a2c;
+  --qp-card-elev: #0b243b;
+  --qp-border: rgba(143, 214, 232, 0.16);
+  --qp-text: #ecf6fa;
+  --qp-text-muted: #9bb4c7;
+  --qp-accent: #2de2e6;
+  --qp-accent-contrast: #04121f;
+}
+
+html[data-theme="light"] {
+  --qp-bg: #f3f7fa;
+  --qp-rail: #ffffff;
+  --qp-card: #ffffff;
+  --qp-card-elev: #e9f1f7;
+  --qp-border: rgba(15, 76, 92, 0.18);
+  --qp-text: #0b2234;
+  --qp-text-muted: #2c465c;
+  --qp-accent: #055059;
+  --qp-accent-contrast: #ffffff;
+  color-scheme: light;
+}
+
+/* Force crisp high-contrast admin surface theming when inside AdminShell */
+.q-admin-shell {
+  background-color: var(--qp-bg);
+  color: var(--qp-text);
+}
+
+html[data-theme="light"] .q-admin-shell aside,
+html[data-theme="light"] .q-admin-shell header,
+html[data-theme="light"] .q-admin-shell .q-surface-rail {
+  background-color: var(--qp-rail) !important;
+  border-color: var(--qp-border) !important;
+}
+
+html[data-theme="light"] .q-admin-shell .q-panel,
+html[data-theme="light"] .q-admin-shell [class*="bg-[#071A2C]"],
+html[data-theme="light"] .q-admin-shell [class*="bg-[#04121F]"],
+html[data-theme="light"] .q-admin-shell [class*="bg-[#0B243B]"] {
+  background-color: var(--qp-card) !important;
+  color: var(--qp-text) !important;
+  border-color: var(--qp-border) !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="bg-[#2DE2E6]"] {
+  background-color: #dff4f6 !important;
+  color: #055059 !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="bg-[#FFB454]"] {
+  background-color: #fff3e0 !important;
+  color: #7c3b00 !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="bg-[#7BD389]"] {
+  background-color: #e6f6ea !important;
+  color: #0f522b !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="text-[#ECF6FA]"] {
+  color: var(--qp-text) !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="text-[#9BB4C7]"],
+html[data-theme="light"] .q-admin-shell [class*="text-[#A5BED0]"] {
+  color: var(--qp-text-muted) !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="text-[#2DE2E6]"] {
+  color: var(--qp-accent) !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="text-[#FFB454]"] {
+  color: #7c3b00 !important;
+}
+
+html[data-theme="light"] .q-admin-shell [class*="text-[#7BD389]"] {
+  color: #0f522b !important;
+}
+
+html[data-theme="light"] .q-admin-shell .q-tank-gauge {
+  background-color: #0b243b !important;
+  color: #ecf6fa !important;
+}
+
+html[data-theme="light"] .q-admin-shell .q-tank-gauge span {
+  color: #ecf6fa !important;
+}
+
+html[data-theme="light"] .q-admin-shell input,
+html[data-theme="light"] .q-admin-shell select,
+html[data-theme="light"] .q-admin-shell textarea {
+  background-color: #ffffff !important;
+  color: #0b2234 !important;
+  border-color: rgba(15, 76, 92, 0.25) !important;
+}
+
+@layer base {
+  html {
+    background-color: var(--q-ocean-deep);
+    color: var(--q-ink);
+    scroll-behavior: auto;
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100%;
+    background-color: var(--q-ocean-deep);
+    color: var(--q-ink);
+    font-family: var(--font-sans), "Inter", var(--font-telugu), var(--font-devanagari), var(--font-tamil), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: rgba(45, 226, 230, 0.25);
+    color: #ffffff;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--q-aqua);
+    outline-offset: 3px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), "Fraunces", Georgia, var(--font-telugu), var(--font-devanagari), var(--font-tamil), serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-hairline-t {
+  border-top: 1px solid var(--q-hairline);
+}
+
+.q-hairline-b {
+  border-bottom: 1px solid var(--q-hairline);
+}
+
+.q-hairline {
+  border: 1px solid var(--q-hairline);
+}
+
+/* Subtle procedural SVG film grain overlay */
+.noise-overlay {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: soft-light;
+}
+
+/* Precision thin scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #04121f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(45, 226, 230, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 226, 230, 0.45);
+}
+
+/* Dark-ocean MapLibre controls */
+.qwater-map-root .maplibregl-ctrl-group {
+  background: rgba(4, 18, 31, 0.88);
+  border: 1px solid rgba(143, 214, 232, 0.24);
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(2, 10, 18, 0.6);
+  overflow: hidden;
+}
+
+.qwater-map-root .maplibregl-ctrl-group button {
+  background: transparent;
+  color: #ecf6fa;
+  border-color: rgba(143, 214, 232, 0.14);
+}
+
+.qwater-map-root .maplibregl-ctrl-group button:hover {
+  background: rgba(45, 226, 230, 0.14);
+}
+
+.qwater-map-root .maplibregl-ctrl-icon {
+  filter: invert(0.92) hue-rotate(155deg) brightness(1.1);
+}
+
+.qwater-map-root .maplibregl-ctrl-scale {
+  background: rgba(4, 18, 31, 0.84);
+  border-color: rgba(45, 226, 230, 0.55);
+  color: #a5bed0;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 10px;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.qwater-map-root .maplibregl-ctrl-attrib,
+.qwater-map-root .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: rgba(4, 18, 31, 0.84);
+  border: 1px solid rgba(143, 214, 232, 0.2);
+  border-radius: 9999px;
+  color: #9bb4c7;
+  font-size: 10px;
+}
+
+.qwater-map-root .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  filter: invert(0.88) hue-rotate(155deg);
+}
+
+.qwater-map-root .maplibregl-ctrl-attrib a {
+  color: #2de2e6;
+}
+
+.qwater-map-root .maplibregl-ctrl-bottom-right {
+  bottom: 4.5rem;
+  right: 0.5rem;
+}
+
+.qwater-map-root .maplibregl-ctrl-bottom-left {
+  bottom: 4.5rem;
+  left: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .qwater-map-root .maplibregl-ctrl-bottom-right {
+    bottom: 0.75rem;
+    right: 25.25rem;
+  }
+
+  .qwater-map-root .maplibregl-ctrl-bottom-left {
+    bottom: 0.5rem;
+    left: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes qWaterRipple {
+  0% {
+    transform: scaleY(0.6);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.6);
+    opacity: 0.4;
+  }
+}
+
+.q-nav-ripple {
+  animation: qWaterRipple 2.8s ease-in-out infinite;
+}
+
+/* Mobile-first Farmer Portal accessibility presets (persisted cleanly per farmer) */
+.q-farmer-large-text {
+  font-size: 112%;
+  line-height: 1.65;
+}
+.q-farmer-large-text button,
+.q-farmer-large-text a {
+  min-height: 48px;
+}
+
+.q-farmer-high-contrast {
+  background-color: #010912 !important;
+  color: #ffffff !important;
+}
+.q-farmer-high-contrast .q-farmer-card {
+  background-color: #03111f !important;
+  border-color: #6df2f5 !important;
+  border-width: 2px !important;
+}
+.q-farmer-high-contrast p,
+.q-farmer-high-contrast span,
+.q-farmer-high-contrast label {
+  color: #ffffff;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  .q-admin-shell {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

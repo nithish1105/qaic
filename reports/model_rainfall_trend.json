@@ -1,0 +1,280 @@
+{
+  "model_key": "rainfall_trend_lr",
+  "title": "Andhra Pradesh Monthly Rainfall Trend & Scenario Quantiles (Real Station Data)",
+  "version": "ds-4e2de4b5",
+  "algorithm": "Linear Ridge (Seasonal Harmonics + Lags) + Empirical Quantile Calibration (P20/P50/P80)",
+  "training_mode": "real_observations_short_record",
+  "is_demo_trained": false,
+  "label_warning": "WARNING: Only 4.91 years (2021-01-01 -> 2025-12-01) exist (< 20 years WMO climate normal minimum); Dry/Normal/Wet percentiles carry wide sampling uncertainty.",
+  "status": "rejected",
+  "acceptance": {
+    "verdict": "no_better_than_baseline",
+    "accepted": false,
+    "status": "rejected",
+    "model_mae": 103.183,
+    "best_baseline_name": "Baseline: District-Month Climatology",
+    "best_baseline_mae": 108.203,
+    "improvement_mae": 5.02,
+    "cv_noise": 16.781
+  },
+  "data_window_start": "2021-01-01T00:00:00+00:00",
+  "data_window_end": "2025-12-01T00:00:00+00:00",
+  "record_years": 4.91,
+  "data_version_hash": "b5d2b38d1c9127201934962215dff3c766421d6189c68317b4e67b9ea5fa6552",
+  "git_commit": "unknown",
+  "environment": {
+    "python": "3.15.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "statsmodels": "0.15.0"
+  },
+  "seed": 42,
+  "features": [
+    "district_lgd_code",
+    "month_sin",
+    "month_cos",
+    "rain_lag1m_mm",
+    "rain_lag2m_mm",
+    "rain_roll3m_mean_mm",
+    "prior_same_month_mean_mm"
+  ],
+  "feature_importance": {
+    "district_month_climatology_&_lags": 0.65,
+    "seasonal_harmonics": 0.35
+  },
+  "feature_ranges": {
+    "month_sin": {
+      "mean": 0.0057,
+      "std": 0.7031,
+      "min": -1.0,
+      "max": 1.0,
+      "p05": -1.0,
+      "p95": 1.0
+    },
+    "month_cos": {
+      "mean": -0.0057,
+      "std": 0.7111,
+      "min": -1.0,
+      "max": 1.0,
+      "p05": -1.0,
+      "p95": 1.0
+    },
+    "rain_lag1m_mm": {
+      "mean": 76.7234,
+      "std": 98.4551,
+      "min": 0.0,
+      "max": 874.5,
+      "p05": 0.0,
+      "p95": 253.5342
+    },
+    "rain_lag2m_mm": {
+      "mean": 76.4347,
+      "std": 95.549,
+      "min": 0.0,
+      "max": 874.5,
+      "p05": 0.0,
+      "p95": 240.175
+    },
+    "rain_roll3m_mean_mm": {
+      "mean": 73.7206,
+      "std": 71.8055,
+      "min": 0.0,
+      "max": 474.8333,
+      "p05": 1.7202,
+      "p95": 210.7335
+    },
+    "prior_same_month_mean_mm": {
+      "mean": 79.7504,
+      "std": 95.1848,
+      "min": 0.0,
+      "max": 705.0,
+      "p05": 0.0,
+      "p95": 275.1085
+    }
+  },
+  "artifact_path": "/Users/nithishkumarreddy/Documents/qaic/server/ml_artifacts/registry/rainfall_trend_lr_ds-4e2de4b5.joblib",
+  "split_summary": {
+    "total_rows": 748,
+    "train_rows": 618,
+    "val_rows": 86,
+    "test_rows": 44,
+    "chronological_boundaries": {
+      "train_end": "2024-01-01T00:00:00+00:00",
+      "test_start": "2025-01-01T00:00:00+00:00",
+      "val_start": "2024-02-01T00:00:00+00:00",
+      "val_end": "2024-12-01T00:00:00+00:00"
+    },
+    "time_series_cv_maes": [
+      42.13,
+      66.01,
+      74.5
+    ]
+  },
+  "test_metrics": {
+    "n": 44,
+    "mae": 103.183,
+    "rmse": 184.831,
+    "r2": -0.0538,
+    "bias": -26.194,
+    "mape_safe_pct": 120.26,
+    "mape_n": 29,
+    "mape_floor": 5.0,
+    "skill_vs_climatology": 0.0464
+  },
+  "test_bootstrap_ci95": {
+    "mae_ci95": [
+      35.542,
+      159.866
+    ],
+    "rmse_ci95": [
+      50.352,
+      263.336
+    ]
+  },
+  "comparison_table": {
+    "Linear Ridge (Seasonal Harmonics + Lags)": {
+      "n": 44,
+      "mae": 103.183,
+      "rmse": 184.831,
+      "r2": -0.0538,
+      "bias": -26.194,
+      "mape_safe_pct": 120.26,
+      "mape_n": 29,
+      "mape_floor": 5.0,
+      "skill_vs_climatology": 0.0464
+    },
+    "Holt-Winters / ETS": {
+      "n": 44,
+      "mae": 116.086,
+      "rmse": 182.22,
+      "r2": -0.0242,
+      "bias": -1.134,
+      "mape_safe_pct": 97.86,
+      "mape_n": 29,
+      "mape_floor": 5.0,
+      "skill_vs_climatology": -0.0729
+    },
+    "SARIMAX(1,0,0)(0,1,0,12)": {
+      "n": 44,
+      "mae": 121.37,
+      "rmse": 214.395,
+      "r2": -0.4179,
+      "bias": 6.087,
+      "mape_safe_pct": 121.84,
+      "mape_n": 29,
+      "mape_floor": 5.0,
+      "skill_vs_climatology": -0.1217
+    },
+    "Baseline: District-Month Climatology": {
+      "n": 44,
+      "mae": 108.203,
+      "rmse": 194.589,
+      "r2": -0.168,
+      "bias": -39.711,
+      "mape_safe_pct": 106.55,
+      "mape_n": 29,
+      "mape_floor": 5.0,
+      "skill_vs_climatology": 0.0
+    },
+    "Baseline: 1-Month Persistence": {
+      "n": 44,
+      "mae": 142.391,
+      "rmse": 248.136,
+      "r2": -0.8993,
+      "bias": 9.294,
+      "mape_safe_pct": 171.23,
+      "mape_n": 29,
+      "mape_floor": 5.0,
+      "skill_vs_climatology": -0.316
+    }
+  },
+  "pinball_scores": {
+    "dry_p20_pinball": 27.6019,
+    "normal_p50_pinball": 50.7796,
+    "wet_p80_pinball": 67.7848,
+    "mean_pinball": 48.7221,
+    "monotonicity_pass_rate_pct": 100.0
+  },
+  "scenario_quantiles_sample": {
+    "502:kharif": {
+      "dry_p20_mm": 24.07,
+      "normal_p50_mm": 79.17,
+      "wet_p80_mm": 125.4,
+      "n_months": 20
+    },
+    "502:rabi": {
+      "dry_p20_mm": 0.0,
+      "normal_p50_mm": 6.27,
+      "wet_p80_mm": 27.5,
+      "n_months": 16
+    },
+    "502:zaid": {
+      "dry_p20_mm": 7.96,
+      "normal_p50_mm": 29.28,
+      "wet_p80_mm": 72.7,
+      "n_months": 10
+    },
+    "503:kharif": {
+      "dry_p20_mm": 101.2,
+      "normal_p50_mm": 149.5,
+      "wet_p80_mm": 214.4,
+      "n_months": 18
+    },
+    "503:rabi": {
+      "dry_p20_mm": 0.0,
+      "normal_p50_mm": 13.5,
+      "wet_p80_mm": 145.0,
+      "n_months": 16
+    },
+    "503:zaid": {
+      "dry_p20_mm": 3.4,
+      "normal_p50_mm": 43.0,
+      "wet_p80_mm": 69.8,
+      "n_months": 7
+    },
+    "504:kharif": {
+      "dry_p20_mm": 34.44,
+      "normal_p50_mm": 76.44,
+      "wet_p80_mm": 119.9,
+      "n_months": 20
+    },
+    "504:rabi": {
+      "dry_p20_mm": 0.0,
+      "normal_p50_mm": 7.36,
+      "wet_p80_mm": 59.27,
+      "n_months": 16
+    },
+    "504:zaid": {
+      "dry_p20_mm": 0.0,
+      "normal_p50_mm": 27.82,
+      "wet_p80_mm": 60.2,
+      "n_months": 12
+    },
+    "505:kharif": {
+      "dry_p20_mm": 174.8,
+      "normal_p50_mm": 241.5,
+      "wet_p80_mm": 329.2,
+      "n_months": 10
+    },
+    "505:rabi": {
+      "dry_p20_mm": 0.0,
+      "normal_p50_mm": 0.0,
+      "wet_p80_mm": 33.2,
+      "n_months": 8
+    },
+    "505:zaid": {
+      "dry_p20_mm": 12.84,
+      "normal_p50_mm": 35.0,
+      "wet_p80_mm": 45.0,
+      "n_months": 7
+    }
+  },
+  "extra_sections_md": "### Climate Record Warning & Quantile Scenario Evaluation\n\n> **CRITICAL RECORD LENGTH NOTICE**: WARNING: Only 4.91 years (2021-01-01 -> 2025-12-01) exist (< 20 years WMO climate normal minimum); Dry/Normal/Wet percentiles carry wide sampling uncertainty.\n\n- **Reservoir Inflow Companion Check**: **0** reservoir inflow time series exist in `/datasets`; reservoir-inflow trend model was **NOT trained**.\n- **Selected Candidate**: `Linear Ridge (Seasonal Harmonics + Lags)` | Statewide OLS trend slope: `+4.03 mm/month per year` (short 2021\u20132025 window).\n- **Skill Score vs Climatology**: Ridge=`0.0464`, ETS=`-0.0729`, SARIMAX=`-0.1217`\n- **Scenario Quantile Pinball Loss (Test)**: Dry P20=`27.6019`, Normal P50=`50.7796`, Wet P80=`67.7848` | Monotonicity=`100.0%`",
+  "limitations": [
+    "WARNING: Only 4.91 years (2021-01-01 -> 2025-12-01) exist (< 20 years WMO climate normal minimum); Dry/Normal/Wet percentiles carry wide sampling uncertainty.",
+    "Zero reservoir inflow time series exist in /datasets (only 8 static FRL anchors in reservoir_storage_curves.csv); reservoir-inflow forecasting was NOT trained.",
+    "Manual daily station coverage drops sharply in 2024 (985 rows) and 2025 (77 rows) vs 2021 (7,174 rows), increasing late-period spatial sampling variance.",
+    "Raw NWDP CSV records omit zero-rain dry days; active-station dry days were reconstructed within active station spans with dark gaps > 2 months masked."
+  ]
+}

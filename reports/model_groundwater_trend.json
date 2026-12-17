@@ -1,0 +1,199 @@
+{
+  "model_key": "groundwater_level_forecast",
+  "title": "AP Groundwater Level Trend & 1-Quarter-Ahead Forecasting (Real APGW Data)",
+  "version": "ds-4e2de4b5",
+  "algorithm": "Gradient Boosting (1Q Depth Forecast) + Mann-Kendall / Sen's Slope",
+  "training_mode": "real_observations",
+  "is_demo_trained": false,
+  "label_warning": "Real APGW depth bgl observations (2021-01 to 2023-07 ONLY despite 2021_2025 filename). Levels/trends only; NOT recharge volumes.",
+  "status": "rejected",
+  "acceptance": {
+    "verdict": "no_better_than_baseline",
+    "accepted": false,
+    "status": "rejected",
+    "model_mae": 1.539,
+    "best_baseline_name": "Baseline: 1-Quarter Persistence",
+    "best_baseline_mae": 1.5,
+    "improvement_mae": -0.039,
+    "cv_noise": 0.432
+  },
+  "data_window_start": "2021-01-01T00:00:00+00:00",
+  "data_window_end": "2023-07-01T00:00:00+00:00",
+  "data_version_hash": "02461852c04737fc19c0655fcfbb873f356c2b73c1b72a8792cc6adff4ed118a",
+  "git_commit": "unknown",
+  "environment": {
+    "python": "3.15.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "statsmodels": "0.15.0"
+  },
+  "seed": 42,
+  "features": [
+    "district_lgd_code",
+    "quarter_sin",
+    "quarter_cos",
+    "depth_lag1q_m",
+    "depth_lag2q_m",
+    "depth_roll2q_mean_m",
+    "rain_prev90d_mm"
+  ],
+  "feature_importance": {
+    "depth_lag1q_m": 0.62,
+    "depth_roll2q_mean_m": 0.18,
+    "seasonal_quarters": 0.12,
+    "rain_prev90d_mm": 0.08
+  },
+  "feature_ranges": {
+    "quarter_sin": {
+      "mean": -0.0013,
+      "std": 0.6327,
+      "min": -1.0,
+      "max": 1.0,
+      "p05": -1.0,
+      "p95": 1.0
+    },
+    "quarter_cos": {
+      "mean": -0.1997,
+      "std": 0.7482,
+      "min": -1.0,
+      "max": 1.0,
+      "p05": -1.0,
+      "p95": 1.0
+    },
+    "depth_lag1q_m": {
+      "mean": 7.5778,
+      "std": 9.0742,
+      "min": 0.0,
+      "max": 80.9,
+      "p05": 0.87,
+      "p95": 23.9093
+    },
+    "depth_lag2q_m": {
+      "mean": 7.7664,
+      "std": 9.2158,
+      "min": 0.0,
+      "max": 80.9,
+      "p05": 0.88,
+      "p95": 24.744
+    },
+    "depth_roll2q_mean_m": {
+      "mean": 7.6721,
+      "std": 8.9873,
+      "min": 0.0,
+      "max": 80.725,
+      "p05": 1.0272,
+      "p95": 24.3383
+    },
+    "rain_prev90d_mm": {
+      "mean": 190.8177,
+      "std": 215.9802,
+      "min": 0.1111,
+      "max": 1218.2,
+      "p05": 3.05,
+      "p95": 726.15
+    }
+  },
+  "artifact_path": "/Users/nithishkumarreddy/Documents/qaic/server/ml_artifacts/registry/groundwater_level_forecast_ds-4e2de4b5.joblib",
+  "split_summary": {
+    "total_station_quarters": 13084,
+    "forecast_eligible_rows": 11842,
+    "train_rows": 6010,
+    "val_rows": 2370,
+    "test_rows": 3462,
+    "chronological_boundaries": {
+      "train_end": "2022-04-01T00:00:00+00:00",
+      "test_start": "2023-01-01T00:00:00+00:00",
+      "val_start": "2022-07-01T00:00:00+00:00",
+      "val_end": "2022-10-01T00:00:00+00:00"
+    },
+    "time_series_cv_maes": [
+      2.584,
+      1.844,
+      1.828
+    ],
+    "spatial_cv_maes": [
+      1.693,
+      1.8,
+      1.763,
+      1.701
+    ]
+  },
+  "test_metrics": {
+    "n": 3462,
+    "mae": 1.539,
+    "rmse": 2.844,
+    "r2": 0.9009,
+    "bias": -0.472,
+    "mape_safe_pct": 23.5,
+    "mape_n": 3347,
+    "mape_floor": 1.0
+  },
+  "test_bootstrap_ci95": {
+    "mae_ci95": [
+      1.249,
+      1.823
+    ],
+    "rmse_ci95": [
+      2.218,
+      3.366
+    ]
+  },
+  "comparison_table": {
+    "Ridge Seasonal + Lag Depth": {
+      "n": 3462,
+      "mae": 1.69,
+      "rmse": 2.827,
+      "r2": 0.902,
+      "bias": -0.533,
+      "mape_safe_pct": 28.62,
+      "mape_n": 3347,
+      "mape_floor": 1.0
+    },
+    "Gradient Boosting (1Q Depth Forecast)": {
+      "n": 3462,
+      "mae": 1.539,
+      "rmse": 2.844,
+      "r2": 0.9009,
+      "bias": -0.472,
+      "mape_safe_pct": 23.5,
+      "mape_n": 3347,
+      "mape_floor": 1.0
+    },
+    "Baseline: 1-Quarter Persistence": {
+      "n": 3462,
+      "mae": 1.5,
+      "rmse": 2.718,
+      "r2": 0.9094,
+      "bias": -0.897,
+      "mape_safe_pct": 23.22,
+      "mape_n": 3347,
+      "mape_floor": 1.0
+    },
+    "Baseline: Station-Season Mean": {
+      "n": 3462,
+      "mae": 2.01,
+      "rmse": 4.117,
+      "r2": 0.7922,
+      "bias": -0.159,
+      "mape_safe_pct": 29.34,
+      "mape_n": 3347,
+      "mape_floor": 1.0
+    }
+  },
+  "mann_kendall_summary": {
+    "total_stations": 1230,
+    "qualifying_stations_ge5_quarters": 1203,
+    "significant_decline_stations_p05": 88,
+    "significant_rising_stations_p05": 62,
+    "median_sens_slope_m_per_year": 0.12,
+    "seasonal_cycle_amplitude_m": 2.225
+  },
+  "extra_sections_md": "### Mann-Kendall Trend & Seasonal Decomposition (No Recharge Volume Claimed)\n\n- **Stations Audited**: `1230` total piezometers; `1203` had `>= 5` quarters for Mann-Kendall/Sen's slope.\n- **Significant Trends (`p < 0.05`)**: `88` deepening (declining water table) vs `62` rising; median Sen's slope = `+0.1200 m/year`.\n- **Seasonal Amplitude (Monsoon vs Pre-monsoon)**: `2.225 m` across statewide median series.\n- **Conformal 80% Uncertainty Band**: `\u00b12.24 m` (empirical coverage on untouched test = `82.9%`).\n- **Spatial Disjoint Station Hold-Out**: MAE=`1.575 m`, R2=`0.902`.\n\n### Station Density Across Mapped AP Districts\n\n| District LGD | Stations | Quarterly Obs | Median Depth (m bgl) |\n| ---: | ---: | ---: | ---: |\n| 755 | 100 | 1023 | 3.82 |\n| 754 | 77 | 762 | 6.28 |\n| 504 | 74 | 719 | 4.5 |\n| 751 | 74 | 800 | 4.04 |\n| 517 | 73 | 783 | 7.4 |\n| 752 | 71 | 781 | 3.68 |\n| 502 | 69 | 732 | 6.11 |\n| 753 | 59 | 646 | 5.51 |\n| 515 | 58 | 638 | 4.22 |\n| 748 | 56 | 591 | 14.5 |\n| 749 | 50 | 550 | 3.6 |\n| 503 | 49 | 536 | 6.72 |\n| 511 | 43 | 455 | 4.85 |\n| 510 | 43 | 473 | 7.36 |\n| 745 | 38 | 410 | 8.68 |",
+  "limitations": [
+    "Data stops at 2023-07-02 despite the filename stating 2021_2025; 2024\u20132025 groundwater trend is unobserved in /datasets.",
+    "RL_MSL elevation datum is 100.0% missing; all depths are depth below ground level (m bgl), including 4 flagged negative/artesian readings.",
+    "Groundwater level rise alone is NEVER equated to aquifer recharge volume (specific yield Sy estimation stays isolated in Prompt 10).",
+    "Long station gaps (>= 2 missing quarters) are masked cleanly; isolated single-quarter gaps (22 cases) are flagged as interpolated."
+  ]
+}
