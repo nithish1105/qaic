@@ -26,6 +26,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     libgomp1 \
+    libexpat1 \
+    ca-certificates \
     curl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -g 1001 qwater \
@@ -38,7 +40,8 @@ COPY --chown=qwater:qwater frontend/public/data/reservoirs.geojson /app/boundary
 COPY --chown=qwater:qwater frontend/public/data/lookup /app/boundary_data/lookup
 COPY --chown=qwater:qwater data/ /data/
 
-RUN mkdir -p /app/uploads /app/ml_artifacts /data/raw \
+RUN /opt/venv/bin/python -c "import app.main, app.cli, rasterio, qiskit, qiskit_aer, qiskit_ibm_runtime, highspy, sklearn, statsmodels, xarray, fpdf, openpyxl, PIL" \
+    && mkdir -p /app/uploads /app/ml_artifacts /data/raw \
     && chown -R qwater:qwater /app /data \
     && chmod +x /app/start_railway.sh
 
