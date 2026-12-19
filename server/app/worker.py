@@ -303,6 +303,13 @@ async def run_retention_cleanup_job(
     }
 
 
+def _build_redis_settings() -> RedisSettings:
+    settings = get_settings()
+    if settings.redis_url:
+        return RedisSettings.from_dsn(settings.redis_url)
+    return RedisSettings()
+
+
 class WorkerSettings:
     functions = [
         run_allocation_job,
@@ -311,10 +318,4 @@ class WorkerSettings:
         run_transfer_job,
         run_retention_cleanup_job,
     ]
-
-    @staticmethod
-    def redis_settings() -> RedisSettings:
-        settings = get_settings()
-        if settings.redis_url:
-            return RedisSettings.from_dsn(settings.redis_url)
-        return RedisSettings()
+    redis_settings = _build_redis_settings()
