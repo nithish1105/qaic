@@ -38,6 +38,8 @@ class GeoColumn(TypeDecorator[dict[str, Any] | None]):
 
     impl = Text
     cache_ok = True
+    spatial_index = False
+    use_typmod = None
 
     def __init__(self, geometry_type: str = "GEOMETRY", srid: int = 4326) -> None:
         super().__init__()
@@ -45,6 +47,8 @@ class GeoColumn(TypeDecorator[dict[str, Any] | None]):
         self.srid = srid
 
     def load_dialect_impl(self, dialect: Dialect) -> Any:
+        if dialect is None:  # GeoAlchemy2 Raster check passes dialect=None on Postgres
+            return Text()
         if dialect.name == "postgresql":
             return dialect.type_descriptor(
                 Geometry(geometry_type=self.geometry_type, srid=self.srid, spatial_index=False)
@@ -69,7 +73,7 @@ class GeoColumn(TypeDecorator[dict[str, Any] | None]):
             geojson_obj = value
             geom = shape(geojson_obj)
 
-        if dialect.name == "postgresql":
+        if dialect is not None and dialect.name == "postgresql":
             return f"SRID={self.srid};{geom.wkt}"
         return json.dumps(geojson_obj)
 
