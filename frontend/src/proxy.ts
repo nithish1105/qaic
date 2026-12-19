@@ -89,6 +89,9 @@ export function proxy(request: NextRequest) {
 
     if (!accessToken && !refreshToken) {
       const loginUrl = new URL("/login", request.url);
+      if (pathname.startsWith("/farmer")) {
+        loginUrl.searchParams.set("tab", "farmer");
+      }
       loginUrl.searchParams.set("next", `${pathname}${search}`);
       return applySecurityHeaders(NextResponse.redirect(loginUrl), request, nonce);
     }
@@ -96,6 +99,9 @@ export function proxy(request: NextRequest) {
     const hint = decodeJwtHint(accessToken);
     if (hint?.exp && hint.exp * 1000 < Date.now() && !refreshToken) {
       const loginUrl = new URL("/login", request.url);
+      if (pathname.startsWith("/farmer")) {
+        loginUrl.searchParams.set("tab", "farmer");
+      }
       loginUrl.searchParams.set("next", `${pathname}${search}`);
       return applySecurityHeaders(NextResponse.redirect(loginUrl), request, nonce);
     }

@@ -23,13 +23,32 @@ function resolvePostLoginDest(role: string, nextPath: string | null): string {
   return safeNext && !safeNext.startsWith("/farmer") ? safeNext : "/admin";
 }
 
+function formatBackendUnavailableMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 404 && /application not found/i.test(err.message)) {
+      return "Backend API is not deployed or offline on Railway (404 Application not found). Complete the Railway backend deploy to enable login, demo accounts, and OTP.";
+    }
+    return err.message;
+  }
+  const isLocal =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+  return isLocal
+    ? "Cannot reach Q-WATER AP backend API (port 8000). Start FastAPI with `make api` and retry."
+    : "Cannot reach Q-WATER AP backend API service. Ensure the Railway backend service is deployed and running.";
+}
+
 function LoginFormContent() {
   const t = useTranslations("auth");
   const navT = useTranslations("nav");
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
 
-  const initialTab = searchParams.get("tab") === "farmer" ? "farmer" : "admin";
+  const explicitTab = searchParams.get("tab");
+  const initialTab =
+    explicitTab === "farmer" || (explicitTab !== "admin" && (nextPath?.startsWith("/farmer") ?? false))
+      ? "farmer"
+      : "admin";
   const initialPurpose = searchParams.get("purpose") === "register" ? "register" : "login";
 
   const [tab, setTab] = React.useState<"admin" | "farmer">(initialTab);
@@ -41,24 +60,32 @@ function LoginFormContent() {
   const [password, setPassword] = React.useState("");
   const [totpCode, setTotpCode] = React.useState("");
   const [demoAccounts, setDemoAccounts] = React.useState<AdminDemoAccountItem[]>([]);
+  const [demoEnabled, setDemoEnabled] = React.useState(false);
+  const [demoBackendError, setDemoBackendError] = React.useState<string | null>(null);
   const [demoLoadingEmail, setDemoLoadingEmail] = React.useState<string | null>(null);
 
+  const loadDemoCapabilities = React.useCallback(async (signal?: { active: boolean }) => {
+    setDemoBackendError(null);
+    try {
+      const res = await apiClient.listDemoAdminAccounts();
+      if (signal && !signal.active) return;
+      setDemoEnabled(Boolean(res.enabled));
+      setDemoAccounts(res.enabled ? (res.accounts ?? []) : []);
+    } catch (err) {
+      if (signal && !signal.active) return;
+      setDemoEnabled(false);
+      setDemoAccounts([]);
+      setDemoBackendError(formatBackendUnavailableMessage(err));
+    }
+  }, []);
+
   React.useEffect(() => {
-    if (tab !== "admin") return;
-    let active = true;
-    apiClient
-      .listDemoAdminAccounts()
-      .then((res) => {
-        if (!active) return;
-        setDemoAccounts(res.enabled ? (res.accounts ?? []) : []);
-      })
-      .catch(() => {
-        if (active) setDemoAccounts([]);
-      });
+    const state = { active: true };
+    void loadDemoCapabilities(state);
     return () => {
-      active = false;
+      state.active = false;
     };
-  }, [tab]);
+  }, [loadDemoCapabilities]);
 
   // Farmer state
   const [purpose, setPurpose] = React.useState<"login" | "register">(initialPurpose);
@@ -185,11 +212,7 @@ function LoginFormContent() {
       // Full browser navigation ensures Next.js proxy sees new httpOnly cookies and bypasses stale prefetched redirects
       window.location.replace(resolvePostLoginDest(session.user.role, nextPath));
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Cannot reach Q-WATER AP backend API (port 8000). Start FastAPI with `make api` and retry."
-      );
+      setError(formatBackendUnavailableMessage(err));
     } finally {
       setBusy(false);
     }
@@ -203,11 +226,7 @@ function LoginFormContent() {
       const session = await apiClient.adminDemoLogin({ email: demoEmail });
       window.location.replace(resolvePostLoginDest(session.user.role, nextPath));
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Cannot reach Q-WATER AP backend API (port 8000). Start FastAPI with `make api` and retry."
-      );
+      setError(formatBackendUnavailableMessage(err));
     } finally {
       setDemoLoadingEmail(null);
       setBusy(false);
@@ -232,11 +251,7 @@ function LoginFormContent() {
             : `OTP sent to ${resp.mobile_masked} (valid ${resp.expires_in_seconds}s).`
       );
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Cannot reach Q-WATER AP backend API (port 8000) to send OTP. Start FastAPI (`cd server && .venv/bin/uvicorn app.main:app --port 8000`) and try again."
-      );
+      setError(formatBackendUnavailableMessage(err));
     } finally {
       setBusy(false);
     }
@@ -263,11 +278,7 @@ function LoginFormContent() {
       });
       window.location.replace(resolvePostLoginDest(session.user.role, nextPath));
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Cannot reach Q-WATER AP backend API (port 8000) to verify OTP."
-      );
+      setError(formatBackendUnavailableMessage(err));
     } finally {
       setBusy(false);
     }
@@ -455,10 +466,32 @@ function LoginFormContent() {
                         ))}
                       </div>
                     </div>
+                  ) : demoBackendError ? (
+                    <div
+                      data-testid="admin-demo-backend-error"
+                      className="rounded-lg border border-[#FFB454]/35 bg-[#FFB454]/10 p-4 text-xs text-[#FFD18C]"
+                    >
+                      <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FFB454]">
+                        Demo Quick Logins Waiting for Backend
+                      </p>
+                      <p className="mt-1">{demoBackendError}</p>
+                      <button
+                        type="button"
+                        onClick={() => void loadDemoCapabilities()}
+                        className="mt-2.5 rounded border border-[#FFB454]/45 px-2.5 py-1 font-mono-tech text-[11px] text-[#FFD18C] hover:bg-[#FFB454]/15"
+                      >
+                        Retry Backend Connection
+                      </button>
+                    </div>
                   ) : null}
                 </div>
               ) : (
                 <div className="mt-6 space-y-5">
+                  {demoBackendError ? (
+                    <div className="rounded-lg border border-[#FFB454]/35 bg-[#FFB454]/10 p-3 text-xs text-[#FFD18C]">
+                      <p>{demoBackendError}</p>
+                    </div>
+                  ) : null}
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -498,9 +531,18 @@ function LoginFormContent() {
                     </button>
                   </div>
 
-                  <p className="rounded-md border border-[#8FD6E8]/15 bg-[#04121F]/65 px-3 py-2 text-xs text-[#9BB4C7]">
-                    {t("mockSmsNotice")}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#8FD6E8]/15 bg-[#04121F]/65 px-3 py-2 text-xs text-[#9BB4C7]">
+                    <span>{t("mockSmsNotice")}</span>
+                    {demoEnabled && purpose === "login" ? (
+                      <button
+                        type="button"
+                        onClick={() => setMobile("+919876543210")}
+                        className="shrink-0 rounded border border-[#7BD389]/45 bg-[#7BD389]/12 px-2 py-1 font-mono-tech text-[10px] text-[#7BD389] hover:bg-[#7BD389]/22"
+                      >
+                        Demo Farmer: +919876543210
+                      </button>
+                    ) : null}
+                  </div>
 
                   <form onSubmit={otpSent ? handleVerifyOtp : handleRequestOtp} className="space-y-4">
                     <div>

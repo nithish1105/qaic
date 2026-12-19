@@ -14,6 +14,20 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts", "d3", "@tanstack/react-table"],
   },
+  async redirects() {
+    return [
+      {
+        source: "/farmer/login",
+        destination: "/login?tab=farmer&next=/farmer",
+        permanent: false,
+      },
+      {
+        source: "/farmer-login",
+        destination: "/login?tab=farmer&next=/farmer",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     const rawOrigin = (
       process.env.BACKEND_URL ||
