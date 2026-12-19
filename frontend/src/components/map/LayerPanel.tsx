@@ -12,6 +12,7 @@ import {
   Mountain,
   Radio,
   Shield,
+  Sprout,
   Waves,
 } from "lucide-react";
 import { GlassPanel } from "@/components/ui/glass-panel";
@@ -22,6 +23,7 @@ import { Legend } from "./Legend";
 
 export interface LayerPanelProps {
   supports3D: boolean;
+  hasCropDemandLayer?: boolean;
 }
 
 const LAYER_CONFIG: {
@@ -34,11 +36,12 @@ const LAYER_CONFIG: {
   { id: "rivers", icon: Waves, accent: "#2DE2E6" },
   { id: "reservoirs", icon: Droplets, accent: "#7FF3F6" },
   { id: "commandAreas", icon: Layers, accent: "#7BD389" },
+  { id: "cropDemand", icon: Sprout, accent: "#2DE2E6", isDemo: true },
   { id: "waterStress", icon: Mountain, accent: "#FFB454", isDemo: true },
   { id: "sensors", icon: Radio, accent: "#7FF3F6", isDemo: true },
 ];
 
-export function LayerPanel({ supports3D }: LayerPanelProps) {
+export function LayerPanel({ supports3D, hasCropDemandLayer = false }: LayerPanelProps) {
   const t = useTranslations("map");
   const {
     activeLayers,
@@ -85,7 +88,7 @@ export function LayerPanel({ supports3D }: LayerPanelProps) {
           id="layer-panel-body"
           className="max-h-[38dvh] space-y-2 overflow-y-auto border-t border-[#8FD6E8]/14 px-3.5 py-3 lg:max-h-[46dvh]"
         >
-          {LAYER_CONFIG.map((item) => {
+          {LAYER_CONFIG.filter((item) => item.id !== "cropDemand" || hasCropDemandLayer).map((item) => {
             const Icon = item.icon;
             const checked = activeLayers[item.id];
             return (

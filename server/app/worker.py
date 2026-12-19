@@ -163,12 +163,7 @@ async def run_optimizer_job(
                         sa_objective=q_out.sa_objective,
                         greedy_objective=q_out.greedy_objective,
                         brute_force_objective=q_out.brute_force_objective,
-                        summary_json={
-                            "honest_conclusion": q_out.honest_conclusion,
-                            "circuit_depth": q_out.circuit_depth,
-                            "qaoa_runtime_ms": q_out.qaoa_runtime_ms,
-                            "milp_runtime_ms": q_out.milp_runtime_ms,
-                        },
+                        summary_json=q_out.to_summary_dict(),
                         is_demo=instance.is_demo,
                     )
                 )

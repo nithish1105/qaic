@@ -84,6 +84,7 @@ export type QuboPreviewRequest = Schemas["QuboPreviewRequest"];
 export type QuboPreviewResponse = Schemas["QuboPreviewResponse"];
 export type QaoaExperimentRequest = Schemas["QaoaExperimentRequest"];
 export type QuantumExperimentItem = Schemas["QuantumExperimentItem"];
+export type QuantumHardwareStatusResponse = Schemas["QuantumHardwareStatusResponse"];
 export type BenchmarkSuiteRequest = Schemas["BenchmarkSuiteRequest"];
 export type BenchmarkSuiteResponse = Schemas["BenchmarkSuiteResponse"];
 export type FarmerApprovedAllocationResponse = Schemas["FarmerApprovedAllocationResponse"];
@@ -1320,6 +1321,13 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getQuantumHardwareStatus: () =>
+    request<QuantumHardwareStatusResponse>("/api/v1/optimizer/qubo/hardware-status"),
+  refreshQuantumExperimentQpu: (experimentId: string) =>
+    request<QuantumExperimentItem>(
+      `/api/v1/optimizer/qubo/experiments/${encodeURIComponent(experimentId)}/refresh-qpu`,
+      { method: "POST" }
+    ),
   listQuantumExperiments: () =>
     request<QuantumExperimentItem[]>("/api/v1/optimizer/qubo/experiments"),
   runBenchmarks: (payload: BenchmarkSuiteRequest) =>

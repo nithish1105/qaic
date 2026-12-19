@@ -16,12 +16,18 @@ export interface MapWorkspaceShellProps {
     lgdCode: number;
   };
   enabledLayers?: MapLayerId[];
+  choroplethGeoJson?: GeoJSON.FeatureCollection | null;
+  choroplethMode?: "demand_per_ha" | "total_demand" | "stress";
+  onDemandPointClick?: (villageLgdCode: number) => void;
 }
 
 export function MapWorkspaceShell({
   mode,
   initialRegion,
   enabledLayers,
+  choroplethGeoJson,
+  choroplethMode,
+  onDemandPointClick,
 }: MapWorkspaceShellProps) {
   const t = useTranslations("map");
   const navT = useTranslations("nav");
@@ -34,6 +40,9 @@ export function MapWorkspaceShell({
           mode={mode}
           initialRegion={initialRegion}
           enabledLayers={enabledLayers}
+          choroplethGeoJson={choroplethGeoJson}
+          choroplethMode={choroplethMode}
+          onDemandPointClick={onDemandPointClick}
         />
       </div>
     );
@@ -88,6 +97,9 @@ export function MapWorkspaceShell({
           mode={mode}
           initialRegion={initialRegion}
           enabledLayers={enabledLayers}
+          choroplethGeoJson={choroplethGeoJson}
+          choroplethMode={choroplethMode}
+          onDemandPointClick={onDemandPointClick}
         />
       </main>
     </div>

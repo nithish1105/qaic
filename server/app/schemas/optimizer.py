@@ -216,6 +216,7 @@ class QuboPreviewRequest(BaseModel):
     n_villages: int = Field(default=4, ge=2, le=12)
     n_levels: int = Field(default=2, ge=2, le=4)
     n_periods: int = Field(default=1, ge=1, le=2)
+    p_depth: int = Field(default=2, ge=1, le=4)
     supply_ratio: float = Field(default=0.72, ge=0.2, le=1.0)
     fairness_weight: float = Field(default=0.45, ge=0.0, le=5.0)
     loss_weight: float = Field(default=0.08, ge=0.0, le=2.0)
@@ -238,6 +239,13 @@ class QuboPreviewResponse(BaseModel):
     hardware_notice: str
     qubo_matrix: list[list[float]]
     var_names: list[str]
+    estimated_circuit_depth: int = 0
+    estimated_single_qubit_gates: int = 0
+    estimated_two_qubit_gates: int = 0
+    estimated_total_gates: int = 0
+    estimated_routed_coupling_depth: int = 0
+    estimated_routed_swap_gates: int = 0
+    gate_counts: dict[str, int] = Field(default_factory=dict)
 
 
 class QaoaExperimentRequest(BaseModel):
@@ -250,10 +258,21 @@ class QaoaExperimentRequest(BaseModel):
     optimizer_name: Literal["COBYLA", "SPSA"] = "COBYLA"
     max_iter: int = Field(default=35, ge=10, le=120)
     n_restarts: int = Field(default=1, ge=1, le=3)
-    mode: Literal["statevector", "shots"] = "statevector"
+    mode: Literal["statevector", "shots", "ibm_qpu"] = "statevector"
     shots: int = Field(default=512, ge=64, le=2048)
     noise_enabled: bool = False
+    compare_noisy: bool = False
+    supply_ratio: float = Field(default=0.72, ge=0.2, le=1.0)
+    fairness_weight: float = Field(default=0.45, ge=0.0, le=5.0)
+    loss_weight: float = Field(default=0.08, ge=0.0, le=2.0)
     seed: int = 42
+
+
+class QuantumHardwareStatusResponse(BaseModel):
+    enabled: bool
+    backend_name: str | None = None
+    message: str
+    max_hardware_qubits: int = 16
 
 
 class QuantumExperimentItem(BaseModel):
@@ -281,6 +300,17 @@ class QuantumExperimentItem(BaseModel):
     sa_objective: float | None = None
     greedy_objective: float | None = None
     brute_force_objective: float | None = None
+    single_qubit_gates: int | None = None
+    two_qubit_gates: int | None = None
+    total_gates: int | None = None
+    gate_counts: dict[str, int] = Field(default_factory=dict)
+    routed_coupling_depth: int | None = None
+    routed_two_qubit_gates: int | None = None
+    routed_swap_gates: int | None = None
+    execution_backend: str = "statevector_simulator"
+    hardware_job_id: str | None = None
+    hardware_job_status: str | None = None
+    ideal_vs_noisy: dict[str, Any] | None = None
     summary: dict[str, Any]
     is_demo: bool
     created_at: datetime

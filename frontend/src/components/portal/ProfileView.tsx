@@ -52,7 +52,7 @@ export function ProfileView() {
     } catch {
       // Proceed to login cleanly even if the session already expired
     } finally {
-      router.replace("/login");
+      window.location.replace("/login");
     }
   }
 

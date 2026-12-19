@@ -310,6 +310,7 @@
       "reservoirs": "జలాశయాలు & ప్రాజెక్టులు",
       "commandAreas": "బేసిన్ ఆయకట్టు విస్తీర్ణం",
       "waterStress": "డెమో నీటి ఒత్తిడి సూచిక",
+      "cropDemand": "గ్రామ పంట నీటి అవసరం",
       "sensors": "IoT సెన్సార్లు & పీజోమీటర్లు"
     },
     "controls": {
@@ -326,7 +327,9 @@
       "canals": "సాగునీటి కాలువలు",
       "reservoirs": "జలాశయం / ఆనకట్ట",
       "commandAreas": "WRIS బేసిన్ పరిధి",
-      "waterStress": "నీటి ఒత్తిడి సూచిక"
+      "waterStress": "నీటి ఒత్తిడి సూచిక",
+      "cropDemand": "గ్రామ పంట నీటి అవసరం (m³/హె)",
+      "cropDemandTotal": "గ్రామ మొత్తం పంట అవసరం (m³)"
     },
     "findVillage": {
       "button": "నా గ్రామాన్ని కనుగొను",
@@ -346,6 +349,12 @@
     "regionPanel": {
       "area": "విస్తీర్ణం",
       "lgdCode": "అధికారిక LGD",
+      "cropDemandHeading": "గ్రామ పంట నీటి అవసరం",
+      "cropDemandTotal": "సీజన్ మొత్తం అవసరం",
+      "cropDemandPerHa": "హెక్టారుకు నీరు",
+      "cropDemandScenarioRange": "పొడి – తడి పరిధి",
+      "noDemandComputed": "ఈ గ్రామానికి ఇంకా పంట నీటి అవసరం లెక్కించబడలేదు.",
+      "cropDemandPublicHint": "గ్రామ స్థాయి పంట నీటి అవసరాన్ని చూడటానికి అధికారి లేదా రైతుగా సైన్ ఇన్ చేయండి.",
       "slotsHeading": "కార్యాచరణ విభాగాలు",
       "connectedLater": "వర్క్‌స్పేస్ అందుబాటులో ఉంది",
       "districtsCount": "జిల్లాలు ({count})",

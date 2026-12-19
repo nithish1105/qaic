@@ -5,7 +5,7 @@
    - Full village polygon geometry (`hierarchy.json` + PMTiles) is bundled for sample district **Krishna (LGD 510)**; villages in other Andhra Pradesh districts fall back to enclosing mandal geometry or point centroids until full state village shapefiles are compiled (`scripts/build_tiles.mjs`).
    - Seeded reservoir inflows, piezometer hydrographs, crop acreage defaults, and weather baselines in local development carry `is_demo=true` / `demo_synthetic` tags.
 3. **Experimental Quantum Track (Simulated Only)**:
-   - QUBO/QAOA runs exclusively on reduced instances (`<= 24` qubits, bounded by `MAX_QAOA_QUBITS`) using Qiskit Aer / statevector simulation (`server/app/optimizer/qaoa.py`). Classical HiGHS MILP always runs on the full operational network and matches or outperforms QAOA reliably. Real quantum hardware execution is disabled by default (`ENABLE_QUANTUM_HARDWARE_PROVIDER=false`).
+   - QUBO/QAOA runs exclusively on reduced instances (`<= 24` qubits, bounded by `MAX_QAOA_QUBITS`) using Qiskit Aer / statevector simulation (`server/app/optimizer/qaoa_runner.py`). Classical HiGHS MILP always runs on the full operational network and matches or outperforms QAOA reliably. Real quantum hardware execution is disabled by default (`ENABLE_QUANTUM_HARDWARE_PROVIDER=false`).
 4. **ML & OCR Validation Status**:
    - Because field-measured village-by-village irrigation delivery ground truth and consented real Soil Health Card scans are limited, ML demand refinements remain clearly flagged `"FAO-56-derived labels: not field validated"` / `"demo_validated_only"` until calibrated on real telemetry.
 5. **Pluggable Notification & Weather Connectors**:

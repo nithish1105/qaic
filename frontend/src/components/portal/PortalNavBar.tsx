@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Cpu, Droplets, GitBranch, LogOut, Map as MapIcon, ShieldCheck, UserCircle2 } from "lucide-react";
 import { CustomCursor } from "@/components/custom-cursor";
@@ -22,7 +22,6 @@ export function PortalNavBar({ user, portalKind }: PortalNavBarProps) {
   const netT = useTranslations("networkUi");
   const demT = useTranslations("demandUi");
   const optT = useTranslations("optimizerUi");
-  const router = useRouter();
   const pathname = usePathname();
   const insideAdminShell = useInsideAdminShell();
   const [signingOut, setSigningOut] = React.useState(false);
@@ -43,7 +42,7 @@ export function PortalNavBar({ user, portalKind }: PortalNavBarProps) {
       // Proceed to login even if the session has already expired or backend is offline
     } finally {
       setSigningOut(false);
-      router.replace("/login");
+      window.location.replace("/login");
     }
   }
 

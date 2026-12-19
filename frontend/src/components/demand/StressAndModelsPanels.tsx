@@ -67,7 +67,12 @@ export function StressMapPanel({
             mode="admin"
             className="!h-full"
             hideRegionPanel
-            enabledLayers={["boundaries", "rivers", "reservoirs"]}
+            initialRegion={
+              stressSummary.region_lgd_code && stressSummary.region_lgd_code !== 28
+                ? { level: "district", lgdCode: stressSummary.region_lgd_code }
+                : undefined
+            }
+            enabledLayers={["boundaries", "rivers", "reservoirs", "waterStress"]}
             choroplethGeoJson={stressSummary.choropleth_geojson as unknown as GeoJSON.FeatureCollection}
             choroplethMode="stress"
             onDemandPointClick={onSelectVillage}

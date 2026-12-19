@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, KeyRound, ShieldAlert, Smartphone, Sprout } from "lucide-react";
 import { CustomCursor } from "@/components/custom-cursor";
@@ -12,10 +12,20 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { ApiError, apiClient, type AdminDemoAccountItem, type RegionSummary } from "@/lib/api";
 import { loadHierarchy } from "@/lib/geo/hierarchy";
 
+function resolvePostLoginDest(role: string, nextPath: string | null): string {
+  const safeNext =
+    nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+      ? nextPath
+      : null;
+  if (role === "farmer") {
+    return safeNext && safeNext.startsWith("/farmer") ? safeNext : "/farmer";
+  }
+  return safeNext && !safeNext.startsWith("/farmer") ? safeNext : "/admin";
+}
+
 function LoginFormContent() {
   const t = useTranslations("auth");
   const navT = useTranslations("nav");
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
 
@@ -172,13 +182,8 @@ function LoginFormContent() {
         password,
         totp_code: totpCode.trim(),
       });
-      const dest =
-        nextPath && nextPath.startsWith("/")
-          ? nextPath
-          : session.user.role === "farmer"
-            ? "/farmer"
-            : "/admin";
-      router.replace(dest);
+      // Full browser navigation ensures Next.js proxy sees new httpOnly cookies and bypasses stale prefetched redirects
+      window.location.replace(resolvePostLoginDest(session.user.role, nextPath));
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -196,13 +201,7 @@ function LoginFormContent() {
     setDemoLoadingEmail(demoEmail);
     try {
       const session = await apiClient.adminDemoLogin({ email: demoEmail });
-      const dest =
-        nextPath && nextPath.startsWith("/")
-          ? nextPath
-          : session.user.role === "farmer"
-            ? "/farmer"
-            : "/admin";
-      router.replace(dest);
+      window.location.replace(resolvePostLoginDest(session.user.role, nextPath));
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -262,13 +261,7 @@ function LoginFormContent() {
         land_parcel_ref: purpose === "register" && landRef.trim() ? landRef.trim() : null,
         land_area_acres: purpose === "register" && landArea.trim() ? Number(landArea) : null,
       });
-      const dest =
-        nextPath && nextPath.startsWith("/farmer")
-          ? nextPath
-          : session.user.role === "farmer"
-            ? "/farmer"
-            : "/admin";
-      router.replace(dest);
+      window.location.replace(resolvePostLoginDest(session.user.role, nextPath));
     } catch (err) {
       setError(
         err instanceof ApiError

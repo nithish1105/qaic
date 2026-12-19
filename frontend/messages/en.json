@@ -310,6 +310,7 @@
       "reservoirs": "Reservoirs & dams",
       "commandAreas": "Basin command extents",
       "waterStress": "Demo water-stress index",
+      "cropDemand": "Village crop water demand",
       "sensors": "IoT sensors & piezometers"
     },
     "controls": {
@@ -326,7 +327,9 @@
       "canals": "Irrigation canals",
       "reservoirs": "Reservoir / dam",
       "commandAreas": "WRIS basin extent",
-      "waterStress": "Water-stress index"
+      "waterStress": "Water-stress index",
+      "cropDemand": "Village crop demand (m³/ha)",
+      "cropDemandTotal": "Village total crop demand (m³)"
     },
     "findVillage": {
       "button": "Find my village",
@@ -346,6 +349,12 @@
     "regionPanel": {
       "area": "Mapped Area",
       "lgdCode": "Official LGD",
+      "cropDemandHeading": "Village Crop Water Demand",
+      "cropDemandTotal": "Total seasonal demand",
+      "cropDemandPerHa": "Intensity",
+      "cropDemandScenarioRange": "Dry – Wet range",
+      "noDemandComputed": "No crop demand computed for this village yet.",
+      "cropDemandPublicHint": "Sign in as an official or farmer to inspect per-village crop water demand.",
       "slotsHeading": "Operational Modules",
       "connectedLater": "Live workspace active",
       "districtsCount": "Districts ({count})",

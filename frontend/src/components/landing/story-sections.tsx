@@ -108,7 +108,7 @@ export function HeroSection() {
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link href="/admin">
+                <Link href="/admin" prefetch={false}>
                   <span>{t("ctaAdmin")}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
@@ -678,7 +678,7 @@ export function PortalsSection() {
 
                   <div className="mt-9">
                     <Button asChild variant={portal.buttonVariant} size="lg">
-                      <Link href={portal.href}>
+                      <Link href={portal.href} prefetch={false}>
                         <span>{t(`${portal.key}.cta`)}</span>
                         <ArrowUpRight className="h-4 w-4" />
                       </Link>
@@ -793,12 +793,12 @@ export function SiteFooter() {
               </div>
               <ul className="mt-4 space-y-2.5 text-sm text-[#A5BED0]">
                 <li>
-                  <Link href="/admin" className="hover:text-[#2DE2E6]">
+                  <Link href="/admin" prefetch={false} className="hover:text-[#2DE2E6]">
                     {portalsT("admin.title")}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/farmer" className="hover:text-[#2DE2E6]">
+                  <Link href="/farmer" prefetch={false} className="hover:text-[#2DE2E6]">
                     {portalsT("farmer.title")}
                   </Link>
                 </li>

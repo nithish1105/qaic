@@ -50,6 +50,7 @@ module = [
   "qiskit_aer.*",
   "qiskit_algorithms.*",
   "qiskit_optimization.*",
+  "qiskit_ibm_runtime.*",
   "fpdf.*",
   "openpyxl.*",
 ]

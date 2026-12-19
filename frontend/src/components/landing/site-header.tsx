@@ -88,7 +88,7 @@ export function SiteHeader() {
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSwitcher compact />
           <Button asChild variant="aqua" size="sm">
-            <Link href="/admin">{t("adminLogin")}</Link>
+            <Link href="/admin" prefetch={false}>{t("adminLogin")}</Link>
           </Button>
         </div>
 
@@ -136,7 +136,7 @@ export function SiteHeader() {
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <LanguageSwitcher />
             <Button asChild variant="amber" size="sm">
-              <Link href="/admin" onClick={() => setMenuOpen(false)}>
+              <Link href="/admin" prefetch={false} onClick={() => setMenuOpen(false)}>
                 {t("adminLogin")}
               </Link>
             </Button>

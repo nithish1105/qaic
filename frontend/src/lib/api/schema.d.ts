@@ -1737,6 +1737,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/optimizer/qubo/experiments/{experiment_id}/refresh-qpu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Quantum Experiment Qpu */
+        post: operations["refresh_quantum_experiment_qpu_api_v1_optimizer_qubo_experiments__experiment_id__refresh_qpu_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimizer/qubo/hardware-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Quantum Hardware Status */
+        get: operations["get_quantum_hardware_status_api_v1_optimizer_qubo_hardware_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/optimizer/qubo/experiments": {
         parameters: {
             query?: never;
@@ -5858,7 +5892,7 @@ export interface components {
              * @default statevector
              * @enum {string}
              */
-            mode: "statevector" | "shots";
+            mode: "statevector" | "shots" | "ibm_qpu";
             /**
              * Shots
              * @default 512
@@ -5869,6 +5903,26 @@ export interface components {
              * @default false
              */
             noise_enabled: boolean;
+            /**
+             * Compare Noisy
+             * @default false
+             */
+            compare_noisy: boolean;
+            /**
+             * Supply Ratio
+             * @default 0.72
+             */
+            supply_ratio: number;
+            /**
+             * Fairness Weight
+             * @default 0.45
+             */
+            fairness_weight: number;
+            /**
+             * Loss Weight
+             * @default 0.08
+             */
+            loss_weight: number;
             /**
              * Seed
              * @default 42
@@ -5929,6 +5983,35 @@ export interface components {
             greedy_objective?: number | null;
             /** Brute Force Objective */
             brute_force_objective?: number | null;
+            /** Single Qubit Gates */
+            single_qubit_gates?: number | null;
+            /** Two Qubit Gates */
+            two_qubit_gates?: number | null;
+            /** Total Gates */
+            total_gates?: number | null;
+            /** Gate Counts */
+            gate_counts?: {
+                [key: string]: number;
+            };
+            /** Routed Coupling Depth */
+            routed_coupling_depth?: number | null;
+            /** Routed Two Qubit Gates */
+            routed_two_qubit_gates?: number | null;
+            /** Routed Swap Gates */
+            routed_swap_gates?: number | null;
+            /**
+             * Execution Backend
+             * @default statevector_simulator
+             */
+            execution_backend: string;
+            /** Hardware Job Id */
+            hardware_job_id?: string | null;
+            /** Hardware Job Status */
+            hardware_job_status?: string | null;
+            /** Ideal Vs Noisy */
+            ideal_vs_noisy?: {
+                [key: string]: unknown;
+            } | null;
             /** Summary */
             summary: {
                 [key: string]: unknown;
@@ -5940,6 +6023,20 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** QuantumHardwareStatusResponse */
+        QuantumHardwareStatusResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Backend Name */
+            backend_name?: string | null;
+            /** Message */
+            message: string;
+            /**
+             * Max Hardware Qubits
+             * @default 16
+             */
+            max_hardware_qubits: number;
         };
         /** QuboPreviewRequest */
         QuboPreviewRequest: {
@@ -5963,6 +6060,11 @@ export interface components {
              * @default 1
              */
             n_periods: number;
+            /**
+             * P Depth
+             * @default 2
+             */
+            p_depth: number;
             /**
              * Supply Ratio
              * @default 0.72
@@ -6013,6 +6115,40 @@ export interface components {
             qubo_matrix: number[][];
             /** Var Names */
             var_names: string[];
+            /**
+             * Estimated Circuit Depth
+             * @default 0
+             */
+            estimated_circuit_depth: number;
+            /**
+             * Estimated Single Qubit Gates
+             * @default 0
+             */
+            estimated_single_qubit_gates: number;
+            /**
+             * Estimated Two Qubit Gates
+             * @default 0
+             */
+            estimated_two_qubit_gates: number;
+            /**
+             * Estimated Total Gates
+             * @default 0
+             */
+            estimated_total_gates: number;
+            /**
+             * Estimated Routed Coupling Depth
+             * @default 0
+             */
+            estimated_routed_coupling_depth: number;
+            /**
+             * Estimated Routed Swap Gates
+             * @default 0
+             */
+            estimated_routed_swap_gates: number;
+            /** Gate Counts */
+            gate_counts?: {
+                [key: string]: number;
+            };
         };
         /** ReachClassificationItem */
         ReachClassificationItem: {
@@ -10884,6 +11020,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_quantum_experiment_qpu_api_v1_optimizer_qubo_experiments__experiment_id__refresh_qpu_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuantumExperimentItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quantum_hardware_status_api_v1_optimizer_qubo_hardware_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuantumHardwareStatusResponse"];
                 };
             };
         };

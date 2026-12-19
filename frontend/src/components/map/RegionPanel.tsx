@@ -14,6 +14,7 @@ import {
   Sprout,
 } from "lucide-react";
 import { GlassPanel } from "@/components/ui/glass-panel";
+import { apiClient, type VillageDemandResponse } from "@/lib/api";
 import type { IndexedHierarchy } from "@/lib/geo/hierarchy";
 import { getAncestryChain } from "@/lib/geo/hierarchy";
 import { getRegionName, getSecondaryRegionName } from "@/lib/geo/naming";
@@ -44,11 +45,55 @@ export function RegionPanel({ hierarchy, mode, onSelectNode }: RegionPanelProps)
   const t = useTranslations("map");
   const { selectedRegionId, language, selectRegion } = useMapStore();
   const [mobileExpanded, setMobileExpanded] = React.useState(false);
+  const demandCacheRef = React.useRef<Map<number, VillageDemandResponse | null>>(new Map());
+  const [villageDemand, setVillageDemand] = React.useState<VillageDemandResponse | null>(null);
+  const [loadingDemand, setLoadingDemand] = React.useState(false);
 
   const region = React.useMemo(() => {
     if (!hierarchy) return null;
     return hierarchy.byId.get(selectedRegionId) ?? hierarchy.raw.state;
   }, [hierarchy, selectedRegionId]);
+
+  const selectedVillageCode = region?.level === "village" ? region.lgdCode : null;
+
+  React.useEffect(() => {
+    if (!selectedVillageCode || mode === "public") {
+      setVillageDemand(null);
+      setLoadingDemand(false);
+      return;
+    }
+    const cached = demandCacheRef.current.get(selectedVillageCode);
+    if (cached !== undefined) {
+      setVillageDemand(cached);
+      setLoadingDemand(false);
+      return;
+    }
+    let active = true;
+    setLoadingDemand(true);
+    apiClient
+      .getVillageDemand(selectedVillageCode, {
+        season: "kharif",
+        scenario: "normal",
+        period_type: "weekly",
+        year: 2025,
+      })
+      .then((res) => {
+        if (!active) return;
+        demandCacheRef.current.set(selectedVillageCode, res);
+        setVillageDemand(res);
+      })
+      .catch(() => {
+        if (!active) return;
+        demandCacheRef.current.set(selectedVillageCode, null);
+        setVillageDemand(null);
+      })
+      .finally(() => {
+        if (active) setLoadingDemand(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedVillageCode, mode]);
 
   const ancestry = React.useMemo(() => {
     if (!hierarchy || !region) return [];
@@ -202,6 +247,107 @@ export function RegionPanel({ hierarchy, mode, onSelectNode }: RegionPanelProps)
             </dd>
           </div>
         </dl>
+
+        {/* Per-Village Crop Water Demand */}
+        {isVillage ? (
+          <div className="mt-4 rounded-lg border border-[#2DE2E6]/25 bg-[#071A2C]/80 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#2DE2E6]">
+                <Sprout className="h-3.5 w-3.5 text-[#7BD389]" aria-hidden="true" />
+                <span>{t("regionPanel.cropDemandHeading")}</span>
+              </span>
+              {villageDemand ? (
+                <span className="font-mono-tech rounded border border-[#FFB454]/40 bg-[#FFB454]/10 px-1.5 py-0.5 text-[9px] uppercase text-[#FFB454]">
+                  {villageDemand.is_demo ? t("demoDataBadge") : villageDemand.calculation_method}
+                </span>
+              ) : null}
+            </div>
+
+            {mode === "public" ? (
+              <p className="mt-2 text-xs leading-relaxed text-[#9BB4C7]">
+                <Link href="/login?next=/admin/map" className="text-[#2DE2E6] underline hover:text-[#7FF3F6]">
+                  {t("regionPanel.cropDemandPublicHint")}
+                </Link>
+              </p>
+            ) : loadingDemand ? (
+              <div className="mt-2.5 space-y-2">
+                <div className="h-4 w-3/4 animate-pulse rounded bg-[#0B243B]" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-[#0B243B]" />
+              </div>
+            ) : villageDemand?.is_farmer_simplified && villageDemand.simplified_farmer ? (
+              <div className="mt-2 space-y-1.5 text-xs text-[#A5BED0]">
+                <p className="text-[#ECF6FA]">{villageDemand.simplified_farmer.plain_message}</p>
+                {villageDemand.simplified_farmer.crops_grown.length > 0 ? (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {villageDemand.simplified_farmer.crops_grown.map((crop) => (
+                      <span
+                        key={crop}
+                        className="rounded border border-[#7BD389]/30 bg-[#7BD389]/10 px-1.5 py-0.5 font-mono-tech text-[10px] text-[#7BD389]"
+                      >
+                        {crop}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : villageDemand && (villageDemand.periods?.length ?? 0) > 0 ? (
+              (() => {
+                const periods = villageDemand.periods ?? [];
+                const intFmt = new Intl.NumberFormat(language, { maximumFractionDigits: 0 });
+                const areaHa = Math.max(0.01, periods[0]?.total_area_ha ?? 0);
+                const totalDemand = villageDemand.total_demand_m3 ?? 0;
+                const perHa = totalDemand / areaHa;
+                const dryTot = villageDemand.scenario_totals_m3?.dry ?? totalDemand;
+                const wetTot = villageDemand.scenario_totals_m3?.wet ?? totalDemand;
+                const cropNames = Array.from(
+                  new Set(
+                    (periods[0]?.crop_breakdown ?? [])
+                      .map((c) => String(c.crop_name_en || c.crop_code || "").trim())
+                      .filter(Boolean)
+                  )
+                );
+                return (
+                  <div className="mt-2.5 space-y-2 text-xs">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <div className="text-[10px] text-[#9BB4C7]">{t("regionPanel.cropDemandTotal")}</div>
+                        <div className="font-mono-tech text-sm font-semibold text-[#ECF6FA]">
+                          {intFmt.format(totalDemand)} m³
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#9BB4C7]">{t("regionPanel.cropDemandPerHa")}</div>
+                        <div className="font-mono-tech text-sm font-semibold text-[#7BD389]">
+                          {intFmt.format(perHa)} m³/ha
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#9BB4C7]">
+                      <span>{t("regionPanel.cropDemandScenarioRange")}</span>
+                      <span className="font-mono-tech text-[#ECF6FA]">
+                        {intFmt.format(wetTot)} – {intFmt.format(dryTot)} m³
+                      </span>
+                    </div>
+                    {cropNames.length > 0 ? (
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {cropNames.map((name) => (
+                          <span
+                            key={name}
+                            className="rounded border border-[#8FD6E8]/20 bg-[#04121F]/70 px-1.5 py-0.5 font-mono-tech text-[10px] text-[#A5BED0]"
+                          >
+                            {name}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()
+            ) : (
+              <p className="mt-2 text-xs text-[#9BB4C7]">{t("regionPanel.noDemandComputed")}</p>
+            )}
+          </div>
+        ) : null}
 
         {/* Connected Portal Modules */}
         <div className="mt-5">

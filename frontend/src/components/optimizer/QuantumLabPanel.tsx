@@ -17,8 +17,39 @@ import {
   ApiError,
   apiClient,
   type QuantumExperimentItem,
+  type QuantumHardwareStatusResponse,
   type QuboPreviewResponse,
 } from "@/lib/api";
+
+type IdealVsNoisySummary = {
+  ideal_mode?: string;
+  noisy_mode?: string;
+  noisy_shots?: number;
+  noise_model_1q_depolarizing?: number;
+  noise_model_2q_depolarizing?: number;
+  ideal_best_objective?: number;
+  noisy_best_objective?: number;
+  ideal_mean_qubo_energy?: number;
+  noisy_mean_qubo_energy?: number;
+  mean_energy_shift?: number;
+  ideal_optimality_gap_pct?: number;
+  noisy_optimality_gap_pct?: number;
+  gap_degradation_pct?: number;
+  ideal_raw_feasibility_rate?: number;
+  noisy_raw_feasibility_rate?: number;
+  feasibility_drop_pct?: number;
+  ideal_repaired_feasibility_rate?: number;
+  noisy_repaired_feasibility_rate?: number;
+  ideal_top_bitstring?: string;
+  ideal_top_probability?: number;
+  noisy_top_bitstring?: string;
+  noisy_top_probability?: number;
+};
+
+function readSummaryNumber(summary: Record<string, unknown> | undefined, key: string): number | null {
+  const val = summary?.[key];
+  return typeof val === "number" && Number.isFinite(val) ? val : null;
+}
 
 export function QuantumLabPanel({
   districtLgd,
@@ -35,23 +66,97 @@ export function QuantumLabPanel({
   const [nLevels, setNLevels] = React.useState(2);
   const [nPeriods, setNPeriods] = React.useState(1);
   const [pDepth, setPDepth] = React.useState(2);
+  const [supplyRatio, setSupplyRatio] = React.useState(0.72);
+  const [fairnessWeight, setFairnessWeight] = React.useState(0.45);
   const [optimizerName, setOptimizerName] = React.useState<"COBYLA" | "SPSA">("COBYLA");
-  const [mode, setMode] = React.useState<"statevector" | "shots">("statevector");
+  const [mode, setMode] = React.useState<"statevector" | "shots" | "ibm_qpu">("statevector");
   const [shots, setShots] = React.useState(512);
   const [noiseEnabled, setNoiseEnabled] = React.useState(false);
+  const [compareNoisy, setCompareNoisy] = React.useState(false);
   const [seed, setSeed] = React.useState(42);
+  const [hardwareStatus, setHardwareStatus] = React.useState<QuantumHardwareStatusResponse | null>(null);
   const [preview, setPreview] = React.useState<QuboPreviewResponse | null>(null);
   const [selectedExp, setSelectedExp] = React.useState<QuantumExperimentItem | null>(
     experiments[0] ?? null
   );
   const [busy, setBusy] = React.useState(false);
+  const [refreshBusy, setRefreshBusy] = React.useState(false);
+  const [pollCountdownSec, setPollCountdownSec] = React.useState(15);
+  const [elapsedQueueSec, setElapsedQueueSec] = React.useState(0);
   const [err, setErr] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    void apiClient.getQuantumHardwareStatus().then(setHardwareStatus).catch(() => null);
+  }, []);
 
   React.useEffect(() => {
     if (!selectedExp && experiments.length > 0) {
       setSelectedExp(experiments[0]);
     }
   }, [experiments, selectedExp]);
+
+  const handleRefreshQpu = React.useCallback(
+    async (expId: string) => {
+      setRefreshBusy(true);
+      setErr(null);
+      try {
+        const updated = await apiClient.refreshQuantumExperimentQpu(expId);
+        setSelectedExp((prev) => (prev?.id === updated.id ? updated : prev));
+        setPollCountdownSec(15);
+        await onExperimentCreated();
+      } catch (e) {
+        setErr(e instanceof ApiError ? e.message : "Failed to refresh IBM QPU job status.");
+      } finally {
+        setRefreshBusy(false);
+      }
+    },
+    [onExperimentCreated]
+  );
+
+  const activePendingQpuId =
+    selectedExp?.hardware_job_id &&
+    selectedExp.hardware_job_status &&
+    ["QUEUED", "INITIALIZING", "VALIDATING", "RUNNING"].includes(selectedExp.hardware_job_status)
+      ? selectedExp.id
+      : null;
+  const activeCreatedAt = selectedExp?.created_at ?? null;
+
+  React.useEffect(() => {
+    if (!activePendingQpuId) return;
+    let remaining = 15;
+    let refreshing = false;
+    setPollCountdownSec(remaining);
+    const calcElapsed = () => {
+      if (!activeCreatedAt) return 0;
+      const normalized = activeCreatedAt.includes("T")
+        ? activeCreatedAt
+        : activeCreatedAt.replace(" ", "T");
+      const withTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(normalized)
+        ? normalized
+        : `${normalized}Z`;
+      const ts = new Date(withTz).getTime();
+      if (Number.isNaN(ts)) return 0;
+      return Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    };
+    setElapsedQueueSec(calcElapsed());
+    const tick = window.setInterval(() => {
+      setElapsedQueueSec(calcElapsed());
+      if (remaining <= 1) {
+        remaining = 15;
+        setPollCountdownSec(remaining);
+        if (!refreshing) {
+          refreshing = true;
+          void handleRefreshQpu(activePendingQpuId).finally(() => {
+            refreshing = false;
+          });
+        }
+        return;
+      }
+      remaining -= 1;
+      setPollCountdownSec(remaining);
+    }, 1000);
+    return () => window.clearInterval(tick);
+  }, [activePendingQpuId, activeCreatedAt, handleRefreshQpu]);
 
   async function handlePreview() {
     setBusy(true);
@@ -62,8 +167,9 @@ export function QuantumLabPanel({
         n_villages: nVillages,
         n_levels: nLevels,
         n_periods: nPeriods,
-        supply_ratio: 0.72,
-        fairness_weight: 0.45,
+        p_depth: pDepth,
+        supply_ratio: supplyRatio,
+        fairness_weight: fairnessWeight,
         loss_weight: 0.08,
       });
       setPreview(res);
@@ -74,7 +180,7 @@ export function QuantumLabPanel({
     }
   }
 
-  async function handleRunQaoa() {
+  async function handleRunQaoa(forceCompare = false) {
     setBusy(true);
     setErr(null);
     try {
@@ -91,18 +197,42 @@ export function QuantumLabPanel({
         mode,
         shots,
         noise_enabled: noiseEnabled,
+        compare_noisy: forceCompare || compareNoisy,
+        supply_ratio: supplyRatio,
+        fairness_weight: fairnessWeight,
+        loss_weight: 0.08,
         seed,
       });
       setSelectedExp(exp);
       await onExperimentCreated();
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "QAOA simulator run failed.");
+      setErr(e instanceof ApiError ? e.message : "QAOA execution failed.");
     } finally {
       setBusy(false);
     }
   }
 
   const qMatrix = preview?.qubo_matrix ?? selectedExp?.qubo_matrix ?? [];
+  const expGate1q =
+    selectedExp?.single_qubit_gates ?? readSummaryNumber(selectedExp?.summary, "single_qubit_gates");
+  const expGate2q =
+    selectedExp?.two_qubit_gates ?? readSummaryNumber(selectedExp?.summary, "two_qubit_gates");
+  const expGateTotal =
+    selectedExp?.total_gates ?? readSummaryNumber(selectedExp?.summary, "total_gates");
+  const expLogicalDepth = readSummaryNumber(selectedExp?.summary, "circuit_depth");
+  const expRoutedDepth =
+    selectedExp?.routed_coupling_depth ?? readSummaryNumber(selectedExp?.summary, "routed_coupling_depth");
+  const expRouted2q =
+    selectedExp?.routed_two_qubit_gates ?? readSummaryNumber(selectedExp?.summary, "routed_two_qubit_gates");
+  const expRoutedSwaps =
+    selectedExp?.routed_swap_gates ?? readSummaryNumber(selectedExp?.summary, "routed_swap_gates");
+  const expGateCounts =
+    (selectedExp?.gate_counts && Object.keys(selectedExp.gate_counts).length > 0
+      ? selectedExp.gate_counts
+      : ((selectedExp?.summary?.gate_counts as Record<string, number> | undefined) ?? {}));
+  const expIdealVsNoisy =
+    (selectedExp?.ideal_vs_noisy as IdealVsNoisySummary | null | undefined) ??
+    ((selectedExp?.summary?.ideal_vs_noisy as IdealVsNoisySummary | undefined) ?? null);
 
   return (
     <div className="space-y-6">
@@ -184,14 +314,19 @@ export function QuantumLabPanel({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-[#9BB4C7]">Simulator Mode</span>
+              <span className="text-[#9BB4C7]">Execution Mode</span>
               <select
                 value={mode}
-                onChange={(e) => setMode(e.target.value as "statevector" | "shots")}
+                onChange={(e) => setMode(e.target.value as "statevector" | "shots" | "ibm_qpu")}
                 className="w-full rounded border border-[#8FD6E8]/25 bg-[#04121F] px-2 py-1.5 font-mono-tech text-[#ECF6FA]"
               >
-                <option value="statevector">Statevector</option>
-                <option value="shots">Aer Shots</option>
+                <option value="statevector">Statevector (Simulator)</option>
+                <option value="shots">Aer Shots (Simulator)</option>
+                <option value="ibm_qpu" disabled={!hardwareStatus?.enabled}>
+                  {hardwareStatus?.enabled
+                    ? `IBM QPU (${hardwareStatus.backend_name})`
+                    : "IBM QPU (Disabled in env)"}
+                </option>
               </select>
             </label>
             <label className="space-y-1">
@@ -207,6 +342,30 @@ export function QuantumLabPanel({
               />
             </label>
             <label className="space-y-1">
+              <span className="text-[#9BB4C7]">Supply Budget Ratio (0.2–1.0)</span>
+              <input
+                type="number"
+                min={0.2}
+                max={1.0}
+                step={0.04}
+                value={supplyRatio}
+                onChange={(e) => setSupplyRatio(Number(e.target.value))}
+                className="w-full rounded border border-[#8FD6E8]/25 bg-[#04121F] px-2.5 py-1.5 font-mono-tech text-[#ECF6FA]"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[#9BB4C7]">Fairness Weight (λ_fair)</span>
+              <input
+                type="number"
+                min={0}
+                max={5}
+                step={0.05}
+                value={fairnessWeight}
+                onChange={(e) => setFairnessWeight(Number(e.target.value))}
+                className="w-full rounded border border-[#8FD6E8]/25 bg-[#04121F] px-2.5 py-1.5 font-mono-tech text-[#ECF6FA]"
+              />
+            </label>
+            <label className="space-y-1">
               <span className="text-[#9BB4C7]">Random Seed</span>
               <input
                 type="number"
@@ -217,22 +376,71 @@ export function QuantumLabPanel({
             </label>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[#D3E6F2]">
-            <input
-              type="checkbox"
-              checked={noiseEnabled}
-              onChange={(e) => setNoiseEnabled(e.target.checked)}
-              className="rounded border-[#8FD6E8]/40 bg-[#04121F]"
-            />
-            <span>Enable depolarizing Aer gate noise model</span>
-          </label>
+          <div className="space-y-1.5">
+            {hardwareStatus ? (
+              <p
+                className={`rounded border px-2.5 py-1.5 font-mono-tech text-[10px] ${
+                  hardwareStatus.enabled
+                    ? "border-[#7BD389]/40 bg-[#7BD389]/10 text-[#9FE4AA]"
+                    : "border-[#8FD6E8]/20 bg-[#04121F]/70 text-[#9BB4C7]"
+                }`}
+              >
+                {hardwareStatus.enabled
+                  ? `IBM QPU Ready: ${hardwareStatus.backend_name} (<= ${hardwareStatus.max_hardware_qubits} qubits · single SamplerV2 job after local warm-start)`
+                  : hardwareStatus.message}
+              </p>
+            ) : null}
+            {mode !== "ibm_qpu" ? (
+              <label className="flex items-center gap-2 text-xs text-[#D3E6F2]">
+                <input
+                  type="checkbox"
+                  checked={noiseEnabled}
+                  onChange={(e) => setNoiseEnabled(e.target.checked)}
+                  className="rounded border-[#8FD6E8]/40 bg-[#04121F]"
+                />
+                <span>Enable depolarizing Aer gate noise model</span>
+              </label>
+            ) : (
+              <p className="font-mono-tech text-[10px] text-[#FFB454]">
+                Physical IBM QPU selected: runs one queued hardware SamplerV2 job using local warm-started angles.
+              </p>
+            )}
+            <label className="flex items-center gap-2 text-xs text-[#D3E6F2]">
+              <input
+                type="checkbox"
+                checked={compareNoisy}
+                onChange={(e) => setCompareNoisy(e.target.checked)}
+                className="rounded border-[#8FD6E8]/40 bg-[#04121F]"
+              />
+              <span>
+                {mode === "ibm_qpu"
+                  ? "Compare Ideal Simulator vs. Live IBM QPU"
+                  : "Run side-by-side Ideal vs. Noisy comparison"}
+              </span>
+            </label>
+          </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={handlePreview} disabled={busy}>
               Preview QUBO Matrix
             </Button>
-            <Button type="button" size="sm" onClick={handleRunQaoa} disabled={busy}>
-              {busy ? "Simulating..." : "Run QAOA Experiment"}
+            <Button type="button" size="sm" onClick={() => void handleRunQaoa(false)} disabled={busy}>
+              {busy
+                ? mode === "ibm_qpu"
+                  ? "Running on IBM QPU..."
+                  : "Simulating..."
+                : mode === "ibm_qpu"
+                  ? `Run on ${hardwareStatus?.backend_name ?? "IBM QPU"}`
+                  : "Run QAOA Experiment"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleRunQaoa(true)}
+              disabled={busy}
+            >
+              {mode === "ibm_qpu" ? "Compare Ideal vs. QPU" : "Compare Ideal vs. Noisy"}
             </Button>
           </div>
 
@@ -245,6 +453,13 @@ export function QuantumLabPanel({
               <p>
                 Density: {(preview.qubo_density * 100).toFixed(1)}% · Est. time: {preview.estimated_sim_seconds}s
               </p>
+              {preview.estimated_total_gates ? (
+                <p className="text-[#D3E6F2]">
+                  QAOA (p={pDepth}): {preview.estimated_single_qubit_gates ?? 0} 1Q +{" "}
+                  {preview.estimated_two_qubit_gates ?? 0} 2Q gates · Heavy-hex depth{" "}
+                  {preview.estimated_routed_coupling_depth ?? 0} ({preview.estimated_routed_swap_gates ?? 0} SWAPs)
+                </p>
+              ) : null}
               <p className="text-[#FFB454]">{preview.hardware_notice}</p>
             </div>
           ) : null}
@@ -266,8 +481,9 @@ export function QuantumLabPanel({
                   >
                     <p className="truncate font-medium">{ex.title}</p>
                     <p className="font-mono-tech text-[10px] text-[#7BD389]">
-                      {ex.n_qubits}q · Gap {ex.optimality_gap_pct.toFixed(2)}% · Repair{" "}
-                      {(ex.raw_feasibility_rate * 100).toFixed(0)}%→{(ex.repaired_feasibility_rate * 100).toFixed(0)}%
+                      {ex.hardware_job_status && ex.hardware_job_status !== "DONE"
+                        ? `${ex.n_qubits}q · ${ex.execution_backend ?? "ibm_qpu"} · ${ex.hardware_job_status}`
+                        : `${ex.n_qubits}q · Gap ${ex.optimality_gap_pct.toFixed(2)}% · Repair ${(ex.raw_feasibility_rate * 100).toFixed(0)}%→${(ex.repaired_feasibility_rate * 100).toFixed(0)}%`}
                     </p>
                   </button>
                 ))}
@@ -323,9 +539,190 @@ export function QuantumLabPanel({
               </div>
 
               {selectedExp.summary?.honest_conclusion ? (
-                <GlassPanel className="p-4 text-xs text-[#D3E6F2]">
-                  <span className="font-mono-tech uppercase text-[#2DE2E6]">Experiment Conclusion: </span>
-                  {String(selectedExp.summary.honest_conclusion)}
+                <GlassPanel className="p-4 text-xs text-[#D3E6F2] space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded border border-[#2DE2E6]/40 bg-[#04121F] px-2 py-0.5 text-[#2DE2E6]">
+                        Backend: {selectedExp.execution_backend ?? "statevector_simulator"}
+                      </span>
+                      {selectedExp.hardware_job_id ? (
+                        <span className="rounded border border-[#7BD389]/40 bg-[#7BD389]/10 px-2 py-0.5 text-[#9FE4AA]">
+                          IBM Job ID: {selectedExp.hardware_job_id}
+                        </span>
+                      ) : null}
+                      {selectedExp.hardware_job_status ? (
+                        <span
+                          className={`rounded border px-2 py-0.5 ${
+                            selectedExp.hardware_job_status === "DONE"
+                              ? "border-[#7BD389]/45 bg-[#7BD389]/15 text-[#9FE4AA]"
+                              : selectedExp.hardware_job_status === "ERROR" ||
+                                  selectedExp.hardware_job_status === "CANCELLED"
+                                ? "border-red-400/50 bg-red-500/15 text-red-200"
+                                : "border-[#FFB454]/50 bg-[#FFB454]/15 text-[#FFD18C]"
+                          }`}
+                        >
+                          QPU Status: {selectedExp.hardware_job_status}
+                        </span>
+                      ) : null}
+                    </div>
+                    {selectedExp.hardware_job_id && selectedExp.hardware_job_status !== "DONE" ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {activePendingQpuId ? (
+                          <span className="rounded border border-[#8FD6E8]/25 bg-[#04121F] px-2 py-0.5 font-mono-tech text-[10px] text-[#8FD6E8]">
+                            Queued {Math.floor(elapsedQueueSec / 60)}m {String(elapsedQueueSec % 60).padStart(2, "0")}s · Next check in {pollCountdownSec}s
+                          </span>
+                        ) : null}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={refreshBusy}
+                          onClick={() => void handleRefreshQpu(selectedExp.id)}
+                        >
+                          {refreshBusy ? "Checking IBM Queue..." : "Refresh IBM QPU Result"}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                  <p>
+                    <span className="font-mono-tech uppercase text-[#2DE2E6]">Experiment Conclusion: </span>
+                    {String(selectedExp.summary.honest_conclusion)}
+                  </p>
+                </GlassPanel>
+              ) : null}
+
+              {expGateTotal !== null ? (
+                <GlassPanel className="p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#2DE2E6]">
+                      CIRCUIT GATE PROFILE & HEAVY-HEX TOPOLOGY CHECK
+                    </p>
+                    <span className="rounded border border-[#8FD6E8]/25 bg-[#04121F] px-2 py-0.5 font-mono-tech text-[10px] text-[#9BB4C7]">
+                      {selectedExp.execution_backend?.startsWith("ibm_qpu:")
+                        ? `Live QPU ISA Route (${selectedExp.execution_backend})`
+                        : "Basis: rz, sx, x, cx · Heavy-Hex Level-3 Estimate"}
+                    </span>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 font-mono-tech text-xs">
+                    <div className="rounded border border-[#8FD6E8]/15 bg-[#04121F]/70 p-2.5">
+                      <p className="text-[10px] uppercase text-[#8FD6E8]">Logical Depth</p>
+                      <p className="mt-1 text-base text-[#ECF6FA]">{expLogicalDepth ?? "—"}</p>
+                    </div>
+                    <div className="rounded border border-[#8FD6E8]/15 bg-[#04121F]/70 p-2.5">
+                      <p className="text-[10px] uppercase text-[#8FD6E8]">1Q / 2Q Native Gates</p>
+                      <p className="mt-1 text-base text-[#2DE2E6]">
+                        {expGate1q ?? "—"} <span className="text-[#9BB4C7]">/</span>{" "}
+                        <span className="text-[#FFB454]">{expGate2q ?? "—"}</span>
+                      </p>
+                    </div>
+                    <div className="rounded border border-[#8FD6E8]/15 bg-[#04121F]/70 p-2.5">
+                      <p className="text-[10px] uppercase text-[#8FD6E8]">Heavy-Hex Routed Depth</p>
+                      <p className="mt-1 text-base text-[#ECF6FA]">{expRoutedDepth ?? "—"}</p>
+                    </div>
+                    <div className="rounded border border-[#8FD6E8]/15 bg-[#04121F]/70 p-2.5">
+                      <p className="text-[10px] uppercase text-[#8FD6E8]">SWAP Overhead / CX</p>
+                      <p className="mt-1 text-base text-[#FFB454]">
+                        {expRoutedSwaps ?? "—"} SWAPs ({expRouted2q ?? "—"} CX)
+                      </p>
+                    </div>
+                  </div>
+                  {Object.keys(expGateCounts).length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 font-mono-tech text-[11px] text-[#A5BED0]">
+                      {Object.entries(expGateCounts).map(([opName, count]) => (
+                        <span
+                          key={opName}
+                          className="rounded border border-[#8FD6E8]/20 bg-[#04121F] px-2 py-0.5"
+                        >
+                          {opName}: {count}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </GlassPanel>
+              ) : null}
+
+              {expIdealVsNoisy ? (
+                <GlassPanel className="p-4 space-y-3 border-[#FFB454]/30">
+                  <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#FFB454]">
+                    {expIdealVsNoisy.noisy_mode?.startsWith("ibm_qpu:")
+                      ? `IDEAL STATEVECTOR VS. LIVE IBM QPU (${expIdealVsNoisy.noisy_mode})`
+                      : `IDEAL STATEVECTOR VS. NOISY AER COMPARISON (1Q ${((expIdealVsNoisy.noise_model_1q_depolarizing ?? 0.008) * 100).toFixed(1)}% · 2Q ${((expIdealVsNoisy.noise_model_2q_depolarizing ?? 0.025) * 100).toFixed(1)}% DEPOLARIZING)`}
+                  </p>
+                  <div className="grid gap-3 md:grid-cols-3 font-mono-tech text-xs">
+                    <div className="rounded border border-[#7BD389]/25 bg-[#04121F]/80 p-3 space-y-1">
+                      <p className="text-[10px] uppercase text-[#7BD389]">Ideal Statevector</p>
+                      <p className="text-[#ECF6FA]">
+                        Best Obj: {expIdealVsNoisy.ideal_best_objective?.toFixed(4) ?? "—"} (gap{" "}
+                        {expIdealVsNoisy.ideal_optimality_gap_pct?.toFixed(2) ?? "—"}%)
+                      </p>
+                      <p className="text-[#9BB4C7]">
+                        Mean ⟨H⟩: {expIdealVsNoisy.ideal_mean_qubo_energy?.toFixed(2) ?? "—"}
+                      </p>
+                      <p className="text-[#9BB4C7]">
+                        Raw Feasible:{" "}
+                        {expIdealVsNoisy.ideal_raw_feasibility_rate !== undefined
+                          ? `${(expIdealVsNoisy.ideal_raw_feasibility_rate * 100).toFixed(1)}%`
+                          : "—"}
+                      </p>
+                      <p className="text-[10px] text-[#8FD6E8]">
+                        Top: {expIdealVsNoisy.ideal_top_bitstring || "—"} (
+                        {expIdealVsNoisy.ideal_top_probability !== undefined
+                          ? `${(expIdealVsNoisy.ideal_top_probability * 100).toFixed(1)}%`
+                          : "—"}
+                        )
+                      </p>
+                    </div>
+                    <div className="rounded border border-[#FFB454]/25 bg-[#04121F]/80 p-3 space-y-1">
+                      <p className="text-[10px] uppercase text-[#FFB454]">
+                        Noisy Aer ({expIdealVsNoisy.noisy_shots ?? 512} shots)
+                      </p>
+                      <p className="text-[#ECF6FA]">
+                        Best Obj: {expIdealVsNoisy.noisy_best_objective?.toFixed(4) ?? "—"} (gap{" "}
+                        {expIdealVsNoisy.noisy_optimality_gap_pct?.toFixed(2) ?? "—"}%)
+                      </p>
+                      <p className="text-[#9BB4C7]">
+                        Mean ⟨H⟩: {expIdealVsNoisy.noisy_mean_qubo_energy?.toFixed(2) ?? "—"}
+                      </p>
+                      <p className="text-[#9BB4C7]">
+                        Raw Feasible:{" "}
+                        {expIdealVsNoisy.noisy_raw_feasibility_rate !== undefined
+                          ? `${(expIdealVsNoisy.noisy_raw_feasibility_rate * 100).toFixed(1)}%`
+                          : "—"}
+                      </p>
+                      <p className="text-[10px] text-[#8FD6E8]">
+                        Top: {expIdealVsNoisy.noisy_top_bitstring || "—"} (
+                        {expIdealVsNoisy.noisy_top_probability !== undefined
+                          ? `${(expIdealVsNoisy.noisy_top_probability * 100).toFixed(1)}%`
+                          : "—"}
+                        )
+                      </p>
+                    </div>
+                    <div className="rounded border border-[#8FD6E8]/25 bg-[#04121F]/80 p-3 space-y-1">
+                      <p className="text-[10px] uppercase text-[#2DE2E6]">Noise Impact Delta</p>
+                      <p className="text-[#ECF6FA]">
+                        Gap Delta:{" "}
+                        {(expIdealVsNoisy.gap_degradation_pct ?? 0) >= 0 ? "+" : ""}
+                        {expIdealVsNoisy.gap_degradation_pct?.toFixed(2) ?? "0.00"}%
+                      </p>
+                      <p className="text-[#FFB454]">
+                        Energy Shift:{" "}
+                        {(expIdealVsNoisy.mean_energy_shift ?? 0) >= 0 ? "+" : ""}
+                        {expIdealVsNoisy.mean_energy_shift?.toFixed(2) ?? "0.00"}
+                      </p>
+                      <p className="text-[#9BB4C7]">
+                        Raw Feas Drop:{" "}
+                        {expIdealVsNoisy.feasibility_drop_pct !== undefined
+                          ? `${expIdealVsNoisy.feasibility_drop_pct.toFixed(1)} pts`
+                          : "—"}
+                      </p>
+                      <p className="text-[10px] text-[#7BD389]">
+                        Post-Repair Feasible:{" "}
+                        {expIdealVsNoisy.noisy_repaired_feasibility_rate !== undefined
+                          ? `${(expIdealVsNoisy.noisy_repaired_feasibility_rate * 100).toFixed(0)}%`
+                          : "—"}
+                      </p>
+                    </div>
+                  </div>
                 </GlassPanel>
               ) : null}
 

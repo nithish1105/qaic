@@ -26,7 +26,9 @@ Penalty weights $\lambda_{\text{onehot}}$ and $\lambda_{\text{supply}}$ are scal
 - Circuit depth `reps = p_depth` (`1..5`)
 - Classical outer loop (`COBYLA` or `SPSA`)
 - Explicit primitive gate transpilation (`basis_gates=["rx", "ry", "rz", "h", "x", "cx", "rzz", "cp"]` for `StatevectorSampler`, and `backend=AerSimulator()` for `AerSamplerV2`)
-- Optional Aer depolarizing gate noise (`NoiseModel`).
+- Optional Aer depolarizing gate noise (`NoiseModel` with `0.008` 1Q and `0.025` 2Q error across all simulator basis gates)
+- Native gate-count profiling (`analyze_circuit_gates_and_routing`: logical `rz`/`sx`/`x`/`cx` counts plus IBM heavy-hex `CouplingMap.from_heavy_hex` routed depth and inserted `SWAP` overhead)
+- Side-by-side Ideal vs. Noisy simulation delta tracking (`compare_noisy=True`).
 
 ## 4. Constraint Repair & Feasibility Accounting (`decode_and_repair_bitstring`)
 Raw variational samples can violate one-hot or supply constraints. We measure and report **both**:

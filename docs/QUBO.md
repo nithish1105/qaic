@@ -1,4 +1,6 @@
-# QUBO formulation and simulator limits
+> **Superseded Historical Note:** This document describes an earlier 20-qubit / `QuadraticProgram.to_ising()` prototype formulation. The authoritative current implementation in `server/app/optimizer/quantum_qubo.py` and `server/app/optimizer/qaoa_runner.py` uses a self-written symmetric QUBO matrix (`24`-qubit default cap `MAX_QAOA_QUBITS=24`), explicit Ising transformation via `qubo_to_ising_op()`, native `1Q`/`2Q` + heavy-hex SWAP profiling, and deterministic feasibility repair. See [qubo-qaoa.md](./qubo-qaoa.md) and [qaic-submission/02_mathematical_and_qubo_formulation.md](./qaic-submission/02_mathematical_and_qubo_formulation.md).
+
+# QUBO formulation and simulator limits (Historical Prototype Note)
 
 ## Variables
 

@@ -25,7 +25,7 @@ export default function NotFound() {
             <Link href="/">Return to Q-WATER AP</Link>
           </Button>
           <Button asChild variant="aqua" size="md">
-            <Link href="/admin">Admin portal</Link>
+            <Link href="/admin" prefetch={false}>Admin portal</Link>
           </Button>
         </div>
       </div>

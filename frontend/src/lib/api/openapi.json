@@ -4678,6 +4678,69 @@
         }
       }
     },
+    "/api/v1/optimizer/qubo/experiments/{experiment_id}/refresh-qpu": {
+      "post": {
+        "tags": [
+          "optimizer"
+        ],
+        "summary": "Refresh Quantum Experiment Qpu",
+        "operationId": "refresh_quantum_experiment_qpu_api_v1_optimizer_qubo_experiments__experiment_id__refresh_qpu_post",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuantumExperimentItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/optimizer/qubo/hardware-status": {
+      "get": {
+        "tags": [
+          "optimizer"
+        ],
+        "summary": "Get Quantum Hardware Status",
+        "operationId": "get_quantum_hardware_status_api_v1_optimizer_qubo_hardware_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuantumHardwareStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/optimizer/qubo/experiments": {
       "get": {
         "tags": [
@@ -15955,7 +16018,8 @@
             "type": "string",
             "enum": [
               "statevector",
-              "shots"
+              "shots",
+              "ibm_qpu"
             ],
             "title": "Mode",
             "default": "statevector"
@@ -15971,6 +16035,32 @@
             "type": "boolean",
             "title": "Noise Enabled",
             "default": false
+          },
+          "compare_noisy": {
+            "type": "boolean",
+            "title": "Compare Noisy",
+            "default": false
+          },
+          "supply_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.2,
+            "title": "Supply Ratio",
+            "default": 0.72
+          },
+          "fairness_weight": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Fairness Weight",
+            "default": 0.45
+          },
+          "loss_weight": {
+            "type": "number",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Loss Weight",
+            "default": 0.08
           },
           "seed": {
             "type": "integer",
@@ -16121,6 +16211,118 @@
             ],
             "title": "Brute Force Objective"
           },
+          "single_qubit_gates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Qubit Gates"
+          },
+          "two_qubit_gates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Two Qubit Gates"
+          },
+          "total_gates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Gates"
+          },
+          "gate_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Gate Counts"
+          },
+          "routed_coupling_depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routed Coupling Depth"
+          },
+          "routed_two_qubit_gates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routed Two Qubit Gates"
+          },
+          "routed_swap_gates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routed Swap Gates"
+          },
+          "execution_backend": {
+            "type": "string",
+            "title": "Execution Backend",
+            "default": "statevector_simulator"
+          },
+          "hardware_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hardware Job Id"
+          },
+          "hardware_job_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hardware Job Status"
+          },
+          "ideal_vs_noisy": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Vs Noisy"
+          },
           "summary": {
             "additionalProperties": true,
             "type": "object",
@@ -16164,6 +16366,40 @@
         ],
         "title": "QuantumExperimentItem"
       },
+      "QuantumHardwareStatusResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "backend_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backend Name"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "max_hardware_qubits": {
+            "type": "integer",
+            "title": "Max Hardware Qubits",
+            "default": 16
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "message"
+        ],
+        "title": "QuantumHardwareStatusResponse"
+      },
       "QuboPreviewRequest": {
         "properties": {
           "district_lgd": {
@@ -16198,6 +16434,13 @@
             "minimum": 1.0,
             "title": "N Periods",
             "default": 1
+          },
+          "p_depth": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "P Depth",
+            "default": 2
           },
           "supply_ratio": {
             "type": "number",
@@ -16298,6 +16541,43 @@
             },
             "type": "array",
             "title": "Var Names"
+          },
+          "estimated_circuit_depth": {
+            "type": "integer",
+            "title": "Estimated Circuit Depth",
+            "default": 0
+          },
+          "estimated_single_qubit_gates": {
+            "type": "integer",
+            "title": "Estimated Single Qubit Gates",
+            "default": 0
+          },
+          "estimated_two_qubit_gates": {
+            "type": "integer",
+            "title": "Estimated Two Qubit Gates",
+            "default": 0
+          },
+          "estimated_total_gates": {
+            "type": "integer",
+            "title": "Estimated Total Gates",
+            "default": 0
+          },
+          "estimated_routed_coupling_depth": {
+            "type": "integer",
+            "title": "Estimated Routed Coupling Depth",
+            "default": 0
+          },
+          "estimated_routed_swap_gates": {
+            "type": "integer",
+            "title": "Estimated Routed Swap Gates",
+            "default": 0
+          },
+          "gate_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Gate Counts"
           }
         },
         "type": "object",

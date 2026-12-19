@@ -310,6 +310,7 @@
       "reservoirs": "நீர்த்தேக்கங்கள் & அணைகள்",
       "commandAreas": "படுகை பாசனப் பகுதி",
       "waterStress": "மாதிரி நீர் அழுத்தக் குறியீடு",
+      "cropDemand": "கிராம பயிர் நீர் தேவை",
       "sensors": "IoT உணரிகள் & பைசோமீட்டர்கள்"
     },
     "controls": {
@@ -326,7 +327,9 @@
       "canals": "பாசனக் கால்வாய்கள்",
       "reservoirs": "நீர்த்தேக்கம் / அணை",
       "commandAreas": "WRIS படுகை எல்லை",
-      "waterStress": "நீர் அழுத்தக் குறியீடு"
+      "waterStress": "நீர் அழுத்தக் குறியீடு",
+      "cropDemand": "கிராம பயிர் தேவை (m³/ஹெ)",
+      "cropDemandTotal": "கிராம மொத்த பயிர் தேவை (m³)"
     },
     "findVillage": {
       "button": "என் கிராமத்தைக் கண்டறி",
@@ -346,6 +349,12 @@
     "regionPanel": {
       "area": "பரப்பளவு",
       "lgdCode": "அதிகாரப்பூர்வ LGD",
+      "cropDemandHeading": "கிராம பயிர் நீர் தேவை",
+      "cropDemandTotal": "மொத்த பருவகால தேவை",
+      "cropDemandPerHa": "ஹெக்டேருக்கு தேவை",
+      "cropDemandScenarioRange": "வறண்ட – ஈர வரம்பு",
+      "noDemandComputed": "இந்த கிராமத்திற்கு இன்னும் பயிர் நீர் தேவை கணக்கிடப்படவில்லை.",
+      "cropDemandPublicHint": "கிராம அளவிலான பயிர் நீர் தேவையைப் பார்க்க அதிகாரி அல்லது விவசாயியாக உள்நுழையவும்.",
       "slotsHeading": "செயல்பாட்டு தொகுதிகள்",
       "connectedLater": "பணியிடம் செயலில் உள்ளது",
       "districtsCount": "மாவட்டங்கள் ({count})",

@@ -10,6 +10,7 @@ export type MapLayerId =
   | "reservoirs"
   | "commandAreas"
   | "waterStress"
+  | "cropDemand"
   | "sensors";
 
 export interface LocalizedNames {
@@ -103,6 +104,11 @@ export interface HoveredRegion {
   name: LocalizedNames;
   demoStressIndex: number;
   approximate?: boolean;
+  demandPerHaM3?: number | null;
+  totalDemandM3?: number | null;
+  reachPosition?: string | null;
+  hasComputedDemand?: boolean;
+  choroplethMode?: "demand_per_ha" | "total_demand" | "stress";
   x: number;
   y: number;
 }

@@ -5,11 +5,19 @@ import { useTranslations } from "next-intl";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { useMapStore } from "@/store/mapStore";
 
-export function Legend() {
+export interface LegendProps {
+  choroplethRange?: {
+    mode: "demand_per_ha" | "total_demand" | "stress";
+    minLabel: string;
+    maxLabel: string;
+  } | null;
+}
+
+export function Legend({ choroplethRange }: LegendProps = {}) {
   const t = useTranslations("map");
   const { activeLayers } = useMapStore();
 
-  const hasAny = Object.values(activeLayers).some(Boolean);
+  const hasAny = Object.values(activeLayers).some(Boolean) || Boolean(choroplethRange);
   if (!hasAny) return null;
 
   return (
@@ -69,6 +77,30 @@ export function Legend() {
             style={{
               background:
                 "linear-gradient(90deg, #0FA3B1 0%, #7BD389 35%, #FFB454 70%, #FF7340 100%)",
+            }}
+          />
+        </div>
+      ) : null}
+
+      {choroplethRange && (activeLayers.cropDemand || choroplethRange.mode !== "stress") ? (
+        <div className="mt-2 border-t border-[#8FD6E8]/12 pt-2">
+          <div className="flex items-center justify-between gap-2 text-[10px]">
+            <span className="text-[#2DE2E6]">
+              {choroplethRange.mode === "total_demand"
+                ? t("legend.cropDemandTotal")
+                : choroplethRange.mode === "stress"
+                  ? t("legend.waterStress")
+                  : t("legend.cropDemand")}
+            </span>
+            <span className="font-mono-tech text-[#9BB4C7]">
+              {choroplethRange.minLabel} – {choroplethRange.maxLabel}
+            </span>
+          </div>
+          <div
+            className="mt-1 h-1.5 w-full rounded-full"
+            style={{
+              background:
+                "linear-gradient(90deg, #0FA3B1 0%, #2DE2E6 35%, #7BD389 70%, #FFB454 100%)",
             }}
           />
         </div>

@@ -140,6 +140,17 @@ export function AdminOverviewView() {
     enabled: Boolean(user && user.role !== "farmer"),
   });
 
+  const demandMapQuery = useQuery({
+    queryKey: ["admin-overview-demand-map", scopeDistrictLgd ?? 510],
+    queryFn: () =>
+      apiClient.getRegionDemandSummary(scopeDistrictLgd ?? 510, {
+        season: "kharif",
+        scenario: "normal",
+        year: 2025,
+      }),
+    enabled: showStressMap && Boolean(user && user.role !== "farmer"),
+  });
+
   if (overviewQuery.isLoading) {
     return <AdminLoadingSkeleton rows={5} />;
   }
@@ -365,6 +376,11 @@ export function AdminOverviewView() {
                     ? { level: "district", lgdCode: scopeDistrictLgd }
                     : { level: "district", lgdCode: 510 }
                 }
+                enabledLayers={["boundaries", "rivers", "reservoirs", "cropDemand"]}
+                choroplethGeoJson={
+                  demandMapQuery.data?.choropleth_geojson as unknown as GeoJSON.FeatureCollection | undefined
+                }
+                choroplethMode="demand_per_ha"
                 hideRegionPanel
                 className="h-72 w-full"
               />

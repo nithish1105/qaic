@@ -46,6 +46,7 @@ export default function OfflinePage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/farmer"
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg bg-[#2DE2E6] px-4 py-2.5 text-sm font-semibold text-[#04121F] transition hover:bg-[#59ECF0]"
           >
             <Sprout className="h-4 w-4" aria-hidden="true" />

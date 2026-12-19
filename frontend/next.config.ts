@@ -14,6 +14,29 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts", "d3", "@tanstack/react-table"],
   },
+  async rewrites() {
+    const rawOrigin = (
+      process.env.BACKEND_URL ||
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      ""
+    )
+      .trim()
+      .replace(/\/api\/v1\/?$/, "")
+      .replace(/\/$/, "");
+    if (!rawOrigin) {
+      return [];
+    }
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${rawOrigin}/api/v1/:path*`,
+      },
+      {
+        source: "/health/:path*",
+        destination: `${rawOrigin}/health/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [
       {

@@ -38,6 +38,7 @@ const DEFAULT_LAYERS: Record<MapLayerId, boolean> = {
   reservoirs: true,
   commandAreas: false,
   waterStress: false,
+  cropDemand: false,
   sensors: false,
 };
 
@@ -97,6 +98,7 @@ export const useMapStore = create<MapState>((set) => ({
         reservoirs: false,
         commandAreas: false,
         waterStress: false,
+        cropDemand: false,
         sensors: false,
       };
       for (const l of layers) next[l] = true;

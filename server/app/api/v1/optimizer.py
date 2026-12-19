@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import secrets
@@ -32,7 +33,12 @@ from app.models.optimizer import (
 from app.models.regions import Village
 from app.optimizer.benchmark import benchmark_rows_to_csv, run_benchmark_suite
 from app.optimizer.builder import validate_pre_run_readiness
-from app.optimizer.qaoa_runner import QuantumHardwareProvider, run_qaoa_experiment
+from app.optimizer.qaoa_runner import (
+    QuantumHardwareProvider,
+    estimate_qubo_circuit_profile,
+    run_qaoa_experiment,
+    sync_ibm_qpu_experiment,
+)
 from app.optimizer.quantum_qubo import build_allocation_qubo, build_reduced_problem, estimate_qubit_count
 from app.policy.rbac import (
     Permission,
@@ -60,6 +66,7 @@ from app.schemas.optimizer import (
     PeriodDeliveryRow,
     QaoaExperimentRequest,
     QuantumExperimentItem,
+    QuantumHardwareStatusResponse,
     QuboPreviewRequest,
     QuboPreviewResponse,
     ReducedQuantumConfigSchema,
@@ -178,6 +185,7 @@ async def _hydrate_run_header(db: AsyncSession, run: AllocationRun) -> Optimizer
 
 
 def _serialize_quantum_experiment(exp: QuantumExperimentRun) -> QuantumExperimentItem:
+    summary = exp.summary_json or {}
     return QuantumExperimentItem(
         id=exp.id,
         title=exp.title,
@@ -203,7 +211,21 @@ def _serialize_quantum_experiment(exp: QuantumExperimentRun) -> QuantumExperimen
         sa_objective=exp.sa_objective,
         greedy_objective=exp.greedy_objective,
         brute_force_objective=exp.brute_force_objective,
-        summary=exp.summary_json or {},
+        single_qubit_gates=summary.get("single_qubit_gates"),
+        two_qubit_gates=summary.get("two_qubit_gates"),
+        total_gates=summary.get("total_gates"),
+        gate_counts=summary.get("gate_counts") or {},
+        routed_coupling_depth=summary.get("routed_coupling_depth"),
+        routed_two_qubit_gates=summary.get("routed_two_qubit_gates"),
+        routed_swap_gates=summary.get("routed_swap_gates"),
+        execution_backend=str(
+            summary.get("execution_backend")
+            or ("aer_noisy_simulator" if exp.noise_enabled else "statevector_simulator")
+        ),
+        hardware_job_id=summary.get("hardware_job_id"),
+        hardware_job_status=summary.get("hardware_job_status"),
+        ideal_vs_noisy=summary.get("ideal_vs_noisy"),
+        summary=summary,
         is_demo=exp.is_demo,
         created_at=exp.created_at,
     )
@@ -1370,6 +1392,20 @@ async def preview_qubo_matrix(
     )
     qubo = build_allocation_qubo(prob, fairness_weight=payload.fairness_weight, loss_weight=payload.loss_weight)
     _, hw_notice = QuantumHardwareProvider.check_available(settings)
+    within_limit = qubo.total_qubits <= settings.max_qaoa_qubits
+    c_prof: dict[str, Any] = (
+        estimate_qubo_circuit_profile(qubo, p_depth=payload.p_depth)
+        if within_limit
+        else {
+            "logical_depth": 0,
+            "single_qubit_gates": 0,
+            "two_qubit_gates": 0,
+            "total_gates": 0,
+            "routed_coupling_depth": 0,
+            "routed_swap_gates": 0,
+            "gate_counts": {},
+        }
+    )
     return QuboPreviewResponse(
         n_villages=len(codes),
         n_levels=payload.n_levels,
@@ -1378,7 +1414,7 @@ async def preview_qubo_matrix(
         n_slack_qubits=qubo.n_slack_qubits,
         total_qubits=qubo.total_qubits,
         max_qaoa_qubits=settings.max_qaoa_qubits,
-        within_simulator_limit=qubo.total_qubits <= settings.max_qaoa_qubits,
+        within_simulator_limit=within_limit,
         qubo_density=qubo.density,
         lambda_onehot=qubo.lambda_onehot,
         lambda_supply=qubo.lambda_supply,
@@ -1387,6 +1423,13 @@ async def preview_qubo_matrix(
         hardware_notice=hw_notice,
         qubo_matrix=qubo.q_matrix.round(4).tolist(),
         var_names=qubo.var_names,
+        estimated_circuit_depth=int(c_prof["logical_depth"]),
+        estimated_single_qubit_gates=int(c_prof["single_qubit_gates"]),
+        estimated_two_qubit_gates=int(c_prof["two_qubit_gates"]),
+        estimated_total_gates=int(c_prof["total_gates"]),
+        estimated_routed_coupling_depth=int(c_prof["routed_coupling_depth"]),
+        estimated_routed_swap_gates=int(c_prof["routed_swap_gates"]),
+        gate_counts=dict(c_prof["gate_counts"]),
     )
 
 
@@ -1416,27 +1459,56 @@ async def run_qubo_qaoa_experiment(
         demands_m3=demands,
         n_levels=payload.n_levels,
         n_periods=payload.n_periods,
-        supply_ratio=0.72,
+        supply_ratio=payload.supply_ratio,
     )
-    qubo = build_allocation_qubo(prob)
+    qubo = build_allocation_qubo(prob, fairness_weight=payload.fairness_weight, loss_weight=payload.loss_weight)
     if qubo.total_qubits > settings.max_qaoa_qubits:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Actual assembled QUBO has {qubo.total_qubits} qubits > limit {settings.max_qaoa_qubits}.",
         )
 
-    q_out = run_qaoa_experiment(
-        qubo,
-        p_depth=payload.p_depth,
-        optimizer_name=payload.optimizer_name,
-        max_iter=payload.max_iter,
-        n_restarts=payload.n_restarts,
-        mode=payload.mode,
-        shots=payload.shots,
-        noise_enabled=payload.noise_enabled,
-        seed=payload.seed,
-        settings=settings,
+    try:
+        q_out = await asyncio.to_thread(
+            lambda: run_qaoa_experiment(
+                qubo,
+                p_depth=payload.p_depth,
+                optimizer_name=payload.optimizer_name,
+                max_iter=payload.max_iter,
+                n_restarts=payload.n_restarts,
+                mode=payload.mode,
+                shots=payload.shots,
+                noise_enabled=payload.noise_enabled,
+                seed=payload.seed,
+                fairness_weight=payload.fairness_weight,
+                loss_weight=payload.loss_weight,
+                compare_noisy=payload.compare_noisy,
+                settings=settings,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    summary_payload = q_out.to_summary_dict(
+        supply_ratio=payload.supply_ratio,
+        fairness_weight=payload.fairness_weight,
+        loss_weight=payload.loss_weight,
     )
+    if payload.mode == "ibm_qpu":
+        summary_payload["qpu_problem_spec"] = {
+            "village_codes": [int(c) for c in codes],
+            "village_names": [str(n) for n in names],
+            "reach_positions": [str(r) for r in reaches],
+            "demands_m3": [float(d) for d in demands],
+            "n_levels": int(payload.n_levels),
+            "n_periods": int(payload.n_periods),
+            "supply_ratio": float(payload.supply_ratio),
+            "fairness_weight": float(payload.fairness_weight),
+            "loss_weight": float(payload.loss_weight),
+        }
+
     exp = QuantumExperimentRun(
         title=payload.title,
         n_villages=len(codes),
@@ -1461,12 +1533,7 @@ async def run_qubo_qaoa_experiment(
         sa_objective=q_out.sa_objective,
         greedy_objective=q_out.greedy_objective,
         brute_force_objective=q_out.brute_force_objective,
-        summary_json={
-            "honest_conclusion": q_out.honest_conclusion,
-            "circuit_depth": q_out.circuit_depth,
-            "qaoa_runtime_ms": q_out.qaoa_runtime_ms,
-            "milp_runtime_ms": q_out.milp_runtime_ms,
-        },
+        summary_json=summary_payload,
         is_demo=is_demo,
     )
     db.add(exp)
@@ -1481,10 +1548,126 @@ async def run_qubo_qaoa_experiment(
         district_lgd_code=payload.district_lgd,
         ip_address=principal.ip_address,
         outcome="allowed",
-        details={"n_qubits": exp.n_qubits, "gap_pct": exp.optimality_gap_pct},
+        details={
+            "n_qubits": exp.n_qubits,
+            "gap_pct": exp.optimality_gap_pct,
+            "execution_backend": q_out.execution_backend,
+            "hardware_job_id": q_out.hardware_job_id,
+            "hardware_job_status": q_out.hardware_job_status,
+        },
     )
     await db.commit()
     return _serialize_quantum_experiment(exp)
+
+
+@router.post("/qubo/experiments/{experiment_id}/refresh-qpu", response_model=QuantumExperimentItem)
+async def refresh_quantum_experiment_qpu(
+    experiment_id: str,
+    principal: Principal = Depends(require_permission(Permission.ALLOCATIONS_RUN)),
+    db: AsyncSession = Depends(get_db_session),
+    settings: Settings = Depends(get_settings),
+) -> QuantumExperimentItem:
+    _require_non_farmer(principal)
+    exp = (
+        await db.execute(select(QuantumExperimentRun).where(QuantumExperimentRun.id == experiment_id))
+    ).scalar_one_or_none()
+    if exp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quantum experiment not found.")
+
+    summary = dict(exp.summary_json or {})
+    job_id = str(summary.get("hardware_job_id") or "").strip()
+    if not job_id:
+        return _serialize_quantum_experiment(exp)
+    if summary.get("hardware_job_status") == "DONE" and exp.bitstring_histogram_json:
+        return _serialize_quantum_experiment(exp)
+
+    spec = summary.get("qpu_problem_spec")
+    if not isinstance(spec, dict):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Saved experiment lacks QPU reconstruction metadata.",
+        )
+
+    prob = build_reduced_problem(
+        village_codes=[int(x) for x in spec["village_codes"]],
+        village_names=[str(x) for x in spec["village_names"]],
+        reach_positions=[str(x) for x in spec["reach_positions"]],
+        demands_m3=[float(x) for x in spec["demands_m3"]],
+        n_levels=int(spec["n_levels"]),
+        n_periods=int(spec["n_periods"]),
+        supply_ratio=float(spec["supply_ratio"]),
+    )
+    fairness_w = float(spec.get("fairness_weight", 0.45))
+    loss_w = float(spec.get("loss_weight", 0.08))
+    qubo = build_allocation_qubo(prob, fairness_weight=fairness_w, loss_weight=loss_w)
+
+    exec_backend = str(summary.get("execution_backend") or f"ibm_qpu:{settings.quantum_hardware_backend}")
+    try:
+        synced = await asyncio.to_thread(
+            lambda: sync_ibm_qpu_experiment(
+                job_id=job_id,
+                qubo=qubo,
+                execution_backend=exec_backend,
+                milp_obj=float(exp.milp_objective),
+                milp_ms=float(summary.get("milp_runtime_ms") or 0.0),
+                fallback_obj=float(exp.sa_objective or exp.milp_objective),
+                shots=int(exp.shots or 512),
+                isa_depth=int(summary.get("routed_coupling_depth") or 0),
+                fairness_weight=fairness_w,
+                loss_weight=loss_w,
+                warmstart_ideal=summary.get("warmstart_ideal_summary"),
+                settings=settings,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    new_status = str(synced["status"])
+    summary["hardware_job_status"] = new_status
+    if synced.get("done"):
+        m = dict(synced["metrics"])
+        exp.raw_feasibility_rate = float(m["raw_feasibility_rate"])
+        exp.repaired_feasibility_rate = float(m["repaired_feasibility_rate"])
+        exp.qaoa_best_objective = float(m["qaoa_best_objective"])
+        exp.optimality_gap_pct = float(m["optimality_gap_pct"])
+        exp.bitstring_histogram_json = list(m["bitstring_histogram"])
+        summary["mean_qubo_energy"] = float(m["mean_qubo_energy"])
+        summary["honest_conclusion"] = str(synced["conclusion"])
+        if synced.get("ideal_vs_noisy") is not None:
+            summary["ideal_vs_noisy"] = synced["ideal_vs_noisy"]
+    elif synced.get("conclusion"):
+        summary["honest_conclusion"] = str(synced["conclusion"])
+
+    exp.summary_json = summary
+    await db.flush()
+    await record_audit_event(
+        db,
+        action="optimizer.qubo_qpu_sync",
+        resource_type="quantum_experiment",
+        resource_id=exp.id,
+        actor_user_id=principal.user_id,
+        actor_role=principal.role.value,
+        ip_address=principal.ip_address,
+        outcome="allowed",
+        details={"hardware_job_id": job_id, "hardware_job_status": new_status},
+    )
+    await db.commit()
+    return _serialize_quantum_experiment(exp)
+
+
+@router.get("/qubo/hardware-status", response_model=QuantumHardwareStatusResponse)
+async def get_quantum_hardware_status(
+    principal: Principal = Depends(require_permission(Permission.ALLOCATIONS_READ)),
+    settings: Settings = Depends(get_settings),
+) -> QuantumHardwareStatusResponse:
+    _require_non_farmer(principal)
+    avail, msg = QuantumHardwareProvider.check_available(settings)
+    return QuantumHardwareStatusResponse(
+        enabled=avail,
+        backend_name=settings.quantum_hardware_backend if avail else None,
+        message=msg,
+        max_hardware_qubits=min(settings.max_qaoa_qubits, 16),
+    )
 
 
 @router.get("/qubo/experiments", response_model=list[QuantumExperimentItem])

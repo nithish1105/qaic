@@ -1,0 +1,51 @@
+# Multi-stage production/cloud Dockerfile for Q-WATER AP FastAPI + Worker (Railway root build)
+FROM python:3.12.9-slim-bookworm AS builder
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY server/requirements.txt ./requirements.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+FROM python:3.12.9-slim-bookworm AS runtime
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    PATH="/opt/venv/bin:${PATH}" \
+    BOUNDARY_DATA_DIR=/app/boundary_data \
+    RAW_CLIMATE_DATA_DIR=/data/raw \
+    ML_ARTIFACTS_DIR=/app/ml_artifacts \
+    UPLOAD_DIR=/app/uploads
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    libgomp1 \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 1001 qwater \
+    && useradd -u 1001 -g qwater -m -s /usr/sbin/nologin qwater
+
+COPY --from=builder /opt/venv /opt/venv
+COPY --chown=qwater:qwater server/ /app/
+COPY --chown=qwater:qwater frontend/public/data/hierarchy.json /app/boundary_data/hierarchy.json
+COPY --chown=qwater:qwater frontend/public/data/reservoirs.geojson /app/boundary_data/reservoirs.geojson
+COPY --chown=qwater:qwater frontend/public/data/lookup /app/boundary_data/lookup
+COPY --chown=qwater:qwater data/ /data/
+
+RUN mkdir -p /app/uploads /app/ml_artifacts /data/raw \
+    && chown -R qwater:qwater /app /data \
+    && chmod +x /app/start_railway.sh
+
+USER qwater
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${PORT:-8000}/health/live" || exit 1
+
+CMD ["/app/start_railway.sh"]

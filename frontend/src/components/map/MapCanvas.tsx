@@ -77,6 +77,35 @@ const FLOW_DASH_SEQUENCE: number[][] = [
   [0, 0.5, 3, 3.5],
 ];
 
+const CHOROPLETH_PALETTE: [number, number, number][] = [
+  [15, 163, 177],  // #0FA3B1
+  [45, 226, 230],  // #2DE2E6
+  [123, 211, 137], // #7BD389
+  [255, 180, 84],  // #FFB454
+];
+
+function interpolateChoroplethHex(value: number, minVal: number, maxVal: number): string {
+  const span = Math.max(1e-6, maxVal - minVal);
+  const t = Math.max(0, Math.min(1, (value - minVal) / span));
+  const scaled = t * (CHOROPLETH_PALETTE.length - 1);
+  const idx = Math.min(CHOROPLETH_PALETTE.length - 2, Math.floor(scaled));
+  const frac = scaled - idx;
+  const c0 = CHOROPLETH_PALETTE[idx];
+  const c1 = CHOROPLETH_PALETTE[idx + 1];
+  const r = Math.round(c0[0] + (c1[0] - c0[0]) * frac);
+  const g = Math.round(c0[1] + (c1[1] - c0[1]) * frac);
+  const b = Math.round(c0[2] + (c1[2] - c0[2]) * frac);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
+function formatCompactMetric(value: number, isStress: boolean): string {
+  if (!Number.isFinite(value)) return "0";
+  if (isStress) return `${Math.round(value * 100)}%`;
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
+  return String(Math.round(value));
+}
+
 const INTERACTIVE_LAYER_IDS = [
   "village-points-circle",
   "villages-fill",
@@ -108,6 +137,7 @@ export function MapCanvas({
   const activeLocale = useLocale() as Locale;
 
   const mapRef = React.useRef<MapRef | null>(null);
+  const lastAutoFitKeyRef = React.useRef<string>("");
   const [mapReady, setMapReady] = React.useState(false);
   const [styleLoaded, setStyleLoaded] = React.useState(false);
   const [mapStyle, setMapStyle] = React.useState<StyleSpecification | null>(null);
@@ -269,6 +299,120 @@ export function MapCanvas({
     return undefined;
   }, [mode, hierarchy, selectedMandalLgd]);
 
+  const showChoropleth = Boolean(
+    choroplethGeoJson &&
+      choroplethGeoJson.features?.length &&
+      (hideRegionPanel || (choroplethMode === "stress" ? activeLayers.waterStress : activeLayers.cropDemand))
+  );
+
+  const choroplethStats = React.useMemo(() => {
+    const byVillageLgd = new Map<
+      number,
+      {
+        name: string;
+        reachPosition: string | null;
+        demandPerHaM3: number | null;
+        totalDemandM3: number | null;
+        stressScore: number | null;
+        isDemo: boolean;
+        value: number;
+      }
+    >();
+    const values: number[] = [];
+    let minLon = Infinity;
+    let minLat = Infinity;
+    let maxLon = -Infinity;
+    let maxLat = -Infinity;
+
+    for (const feat of choroplethGeoJson?.features ?? []) {
+      const props = (feat.properties || {}) as Record<string, unknown>;
+      const vLgd = Number(props.villageLgdCode ?? props.lgdCode ?? 0);
+      const val =
+        choroplethMode === "stress"
+          ? Number(props.stressScore ?? 0.3)
+          : choroplethMode === "total_demand"
+            ? Number(props.totalDemandM3 ?? 0)
+            : Number(props.demandPerHaM3 ?? 0);
+      if (vLgd > 0) {
+        byVillageLgd.set(vLgd, {
+          name: String(props.name ?? `LGD ${vLgd}`),
+          reachPosition: props.reachPosition ? String(props.reachPosition) : null,
+          demandPerHaM3: props.demandPerHaM3 != null ? Number(props.demandPerHaM3) : null,
+          totalDemandM3: props.totalDemandM3 != null ? Number(props.totalDemandM3) : null,
+          stressScore: props.stressScore != null ? Number(props.stressScore) : null,
+          isDemo: Boolean(props.isDemo ?? true),
+          value: val,
+        });
+      }
+      if (Number.isFinite(val)) values.push(val);
+      const geom = feat.geometry as { type?: string; coordinates?: number[] } | undefined;
+      if (geom?.type === "Point" && Array.isArray(geom.coordinates) && geom.coordinates.length >= 2) {
+        const [lon, lat] = geom.coordinates;
+        if (Number.isFinite(lon) && Number.isFinite(lat)) {
+          minLon = Math.min(minLon, lon);
+          minLat = Math.min(minLat, lat);
+          maxLon = Math.max(maxLon, lon);
+          maxLat = Math.max(maxLat, lat);
+        }
+      }
+    }
+
+    const fallbackMin = choroplethMode === "stress" ? 0.15 : choroplethMode === "total_demand" ? 500000 : 3000;
+    const fallbackMax = choroplethMode === "stress" ? 0.85 : choroplethMode === "total_demand" ? 12000000 : 18000;
+    const rawMin = values.length > 0 ? Math.min(...values) : fallbackMin;
+    const rawMax = values.length > 0 ? Math.max(...values) : fallbackMax;
+    const minVal = rawMin;
+    const maxVal = rawMax > rawMin ? rawMax : rawMin + Math.max(1, Math.abs(rawMin) * 0.25);
+    const s1 = minVal + (maxVal - minVal) * 0.33;
+    const s2 = minVal + (maxVal - minVal) * 0.66;
+    const stops: [number, number, number, number] = [minVal, s1, s2, maxVal];
+
+    const matchColorExpr: unknown[] = ["match", ["get", "lgdCode"]];
+    const villageLgds: number[] = [];
+    for (const [vLgd, entry] of byVillageLgd.entries()) {
+      villageLgds.push(vLgd);
+      matchColorExpr.push(vLgd, interpolateChoroplethHex(entry.value, minVal, maxVal));
+    }
+    matchColorExpr.push("#0B243B");
+
+    const bounds: [number, number, number, number] | null =
+      Number.isFinite(minLon) && Number.isFinite(minLat) && Number.isFinite(maxLon) && Number.isFinite(maxLat)
+        ? [minLon - 0.05, minLat - 0.05, maxLon + 0.05, maxLat + 0.05]
+        : null;
+
+    const boundsKey = bounds ? `${choroplethGeoJson?.features?.length}:${bounds.map((n) => n.toFixed(3)).join(",")}` : "";
+
+    return {
+      byVillageLgd,
+      villageLgds,
+      stops,
+      matchColorExpr: villageLgds.length > 0 ? matchColorExpr : null,
+      bounds,
+      boundsKey,
+      legendRange:
+        values.length > 0
+          ? {
+              mode: choroplethMode,
+              minLabel: formatCompactMetric(minVal, choroplethMode === "stress"),
+              maxLabel: formatCompactMetric(maxVal, choroplethMode === "stress"),
+            }
+          : null,
+    };
+  }, [choroplethGeoJson, choroplethMode]);
+
+  // Auto-fit standalone demand/stress maps around villages with computed demand
+  React.useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map || !styleLoaded || !hideRegionPanel || !choroplethStats.bounds || !choroplethStats.boundsKey) return;
+    if (lastAutoFitKeyRef.current === choroplethStats.boundsKey) return;
+    lastAutoFitKeyRef.current = choroplethStats.boundsKey;
+    map.fitBounds(bboxToBounds(choroplethStats.bounds), {
+      padding: 44,
+      maxZoom: 10.6,
+      duration: reducedMotion ? 0 : 750,
+    });
+  }, [styleLoaded, hideRegionPanel, choroplethStats.bounds, choroplethStats.boundsKey, reducedMotion]);
+
   // Sync layer visibility + selection highlight filters + sibling dim opacity
   const syncMapVisualState = React.useCallback(
     (map: MapLibreMap) => {
@@ -391,8 +535,30 @@ export function MapCanvas({
           ]);
         }
       }
+      if (map.getLayer("villages-fill")) {
+        if (showChoropleth && choroplethStats.matchColorExpr && choroplethStats.villageLgds.length > 0) {
+          map.setPaintProperty("villages-fill", "fill-color", choroplethStats.matchColorExpr as never);
+          map.setPaintProperty("villages-fill", "fill-opacity", [
+            "case",
+            ["in", ["get", "lgdCode"], ["literal", choroplethStats.villageLgds]],
+            0.62,
+            0.08,
+          ]);
+        } else {
+          map.setPaintProperty("villages-fill", "fill-color", "#0FA3B1");
+          map.setPaintProperty("villages-fill", "fill-opacity", [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            9,
+            0.08,
+            12,
+            0.2,
+          ]);
+        }
+      }
     },
-    [activeLayers, selectedDistrictLgd, selectedMandalLgd, selectedVillageLgd]
+    [activeLayers, selectedDistrictLgd, selectedMandalLgd, selectedVillageLgd, showChoropleth, choroplethStats]
   );
 
   React.useEffect(() => {
@@ -489,24 +655,55 @@ export function MapCanvas({
 
       const props = (feat.properties || {}) as Record<string, unknown>;
       const layerId = feat.layer?.id || "";
+
+      if (layerId.startsWith("demand-choropleth-")) {
+        const vLgd = Number(props.villageLgdCode ?? props.lgdCode ?? 0);
+        const hNode = vLgd > 0 ? hierarchy?.villageByLgd.get(vLgd) : undefined;
+        const entry = vLgd > 0 ? choroplethStats.byVillageLgd.get(vLgd) : undefined;
+        const fallbackName = String(props.name || entry?.name || `LGD ${vLgd}`);
+        setHoveredRegion({
+          id: hNode?.id ?? `village-${vLgd}`,
+          lgdCode: vLgd,
+          level: "village",
+          name: hNode?.name ?? { en: fallbackName, te: fallbackName, hi: fallbackName, ta: fallbackName },
+          demoStressIndex: Number(props.stressScore ?? entry?.stressScore ?? 0.3),
+          approximate: hNode?.approximate ?? false,
+          demandPerHaM3: props.demandPerHaM3 != null ? Number(props.demandPerHaM3) : entry?.demandPerHaM3 ?? null,
+          totalDemandM3: props.totalDemandM3 != null ? Number(props.totalDemandM3) : entry?.totalDemandM3 ?? null,
+          reachPosition: props.reachPosition ? String(props.reachPosition) : entry?.reachPosition ?? null,
+          hasComputedDemand: true,
+          choroplethMode,
+          x: e.point.x,
+          y: e.point.y,
+        });
+        return;
+      }
+
       const level: RegionLevel = layerId.startsWith("village")
         ? "village"
         : layerId.startsWith("mandal")
           ? "mandal"
           : "district";
+      const lgdCode = Number(props.lgdCode || 0);
+      const demandEntry = level === "village" && showChoropleth ? choroplethStats.byVillageLgd.get(lgdCode) : undefined;
 
       setHoveredRegion({
         id: String(props.id || ""),
-        lgdCode: Number(props.lgdCode || 0),
+        lgdCode,
         level,
         name: extractLocalizedNamesFromProps(props),
-        demoStressIndex: Number(props.demoStressIndex || 0.4),
+        demoStressIndex: demandEntry?.stressScore ?? Number(props.demoStressIndex || 0.4),
         approximate: Boolean(props.approximate),
+        demandPerHaM3: demandEntry?.demandPerHaM3 ?? null,
+        totalDemandM3: demandEntry?.totalDemandM3 ?? null,
+        reachPosition: demandEntry?.reachPosition ?? null,
+        hasComputedDemand: level === "village" && showChoropleth ? Boolean(demandEntry) : undefined,
+        choroplethMode: showChoropleth ? choroplethMode : undefined,
         x: e.point.x,
         y: e.point.y,
       });
     },
-    [hoveredRegion, setHoveredRegion]
+    [hoveredRegion, setHoveredRegion, hierarchy, choroplethStats, showChoropleth, choroplethMode]
   );
 
   const handleClick = React.useCallback(
@@ -533,10 +730,24 @@ export function MapCanvas({
         onSensorClick(props);
         return;
       }
-      if (layerId.startsWith("demand-choropleth-") && onDemandPointClick) {
-        const vLgd = Number(props.villageLgdCode || 0);
+      if (layerId.startsWith("demand-choropleth-")) {
+        const vLgd = Number(props.villageLgdCode || props.lgdCode || 0);
         if (vLgd > 0) {
-          onDemandPointClick(vLgd);
+          if (onDemandPointClick) {
+            onDemandPointClick(vLgd);
+            return;
+          }
+          const node = hierarchy?.villageByLgd.get(vLgd);
+          if (node) {
+            selectRegion({
+              id: node.id,
+              level: "village",
+              districtLgd: node.distLgd,
+              mandalLgd: node.parentLgd,
+              villageLgd: node.lgdCode,
+            });
+            onRegionSelect?.(node);
+          }
         }
         return;
       }
@@ -591,7 +802,7 @@ export function MapCanvas({
     if (sensorGeoJson) {
       ids.push("sensors-clusters", "sensors-unclustered-point", "sensors-status-label");
     }
-    if (choroplethGeoJson) {
+    if (showChoropleth) {
       ids.push("demand-choropleth-core");
     }
     if (networkGeoJson) {
@@ -602,7 +813,7 @@ export function MapCanvas({
       );
     }
     return [...ids, ...INTERACTIVE_LAYER_IDS];
-  }, [networkGeoJson, choroplethGeoJson, sensorGeoJson]);
+  }, [networkGeoJson, showChoropleth, sensorGeoJson]);
 
   const handleResetView = () => {
     if (mode === "farmer") return;
@@ -884,7 +1095,7 @@ export function MapCanvas({
             ) : null}
 
             {/* Village Crop-Water Demand & Water Stress Choropleth Overlay */}
-            {choroplethGeoJson ? (
+            {showChoropleth && choroplethGeoJson ? (
               <Source id="qwater-demand-choropleth" type="geojson" data={choroplethGeoJson}>
                 <Layer
                   id="demand-choropleth-halo"
@@ -892,44 +1103,50 @@ export function MapCanvas({
                   paint={{
                     "circle-radius":
                       choroplethMode === "stress"
-                        ? ["interpolate", ["linear"], ["coalesce", ["get", "stressScore"], 0.3], 0.1, 10, 0.9, 22]
+                        ? ["interpolate", ["linear"], ["coalesce", ["get", "stressScore"], 0.3], choroplethStats.stops[0], 10, choroplethStats.stops[3], 22]
                         : choroplethMode === "total_demand"
-                        ? ["interpolate", ["linear"], ["coalesce", ["get", "totalDemandM3"], 500000], 500000, 10, 5000000, 22]
-                        : ["interpolate", ["linear"], ["coalesce", ["get", "demandPerHaM3"], 3000], 2000, 10, 18000, 22],
+                        ? ["interpolate", ["linear"], ["coalesce", ["get", "totalDemandM3"], choroplethStats.stops[0]], choroplethStats.stops[0], 10, choroplethStats.stops[3], 22]
+                        : ["interpolate", ["linear"], ["coalesce", ["get", "demandPerHaM3"], choroplethStats.stops[0]], choroplethStats.stops[0], 10, choroplethStats.stops[3], 22],
                     "circle-color":
                       choroplethMode === "stress"
                         ? [
                             "interpolate",
                             ["linear"],
-                            ["coalesce", ["get", "stressScore"], 0.3],
-                            0.15,
+                            ["coalesce", ["get", "stressScore"], choroplethStats.stops[0]],
+                            choroplethStats.stops[0],
+                            "#0FA3B1",
+                            choroplethStats.stops[1],
                             "#2DE2E6",
-                            0.45,
+                            choroplethStats.stops[2],
                             "#7BD389",
-                            0.72,
+                            choroplethStats.stops[3],
                             "#FFB454",
                           ]
                         : choroplethMode === "total_demand"
                         ? [
                             "interpolate",
                             ["linear"],
-                            ["coalesce", ["get", "totalDemandM3"], 500000],
-                            600000,
+                            ["coalesce", ["get", "totalDemandM3"], choroplethStats.stops[0]],
+                            choroplethStats.stops[0],
                             "#0FA3B1",
-                            2000000,
+                            choroplethStats.stops[1],
                             "#2DE2E6",
-                            4500000,
+                            choroplethStats.stops[2],
+                            "#7BD389",
+                            choroplethStats.stops[3],
                             "#FFB454",
                           ]
                         : [
                             "interpolate",
                             ["linear"],
-                            ["coalesce", ["get", "demandPerHaM3"], 4000],
-                            3000,
+                            ["coalesce", ["get", "demandPerHaM3"], choroplethStats.stops[0]],
+                            choroplethStats.stops[0],
                             "#0FA3B1",
-                            8000,
+                            choroplethStats.stops[1],
+                            "#2DE2E6",
+                            choroplethStats.stops[2],
                             "#7BD389",
-                            14000,
+                            choroplethStats.stops[3],
                             "#FFB454",
                           ],
                     "circle-opacity": 0.28,
@@ -942,44 +1159,50 @@ export function MapCanvas({
                   paint={{
                     "circle-radius":
                       choroplethMode === "stress"
-                        ? ["interpolate", ["linear"], ["coalesce", ["get", "stressScore"], 0.3], 0.1, 5, 0.9, 11]
+                        ? ["interpolate", ["linear"], ["coalesce", ["get", "stressScore"], choroplethStats.stops[0]], choroplethStats.stops[0], 5.5, choroplethStats.stops[3], 11.5]
                         : choroplethMode === "total_demand"
-                        ? ["interpolate", ["linear"], ["coalesce", ["get", "totalDemandM3"], 500000], 500000, 5, 5000000, 12]
-                        : ["interpolate", ["linear"], ["coalesce", ["get", "demandPerHaM3"], 3000], 2000, 5, 18000, 12],
+                        ? ["interpolate", ["linear"], ["coalesce", ["get", "totalDemandM3"], choroplethStats.stops[0]], choroplethStats.stops[0], 5.5, choroplethStats.stops[3], 12.5]
+                        : ["interpolate", ["linear"], ["coalesce", ["get", "demandPerHaM3"], choroplethStats.stops[0]], choroplethStats.stops[0], 5.5, choroplethStats.stops[3], 12.5],
                     "circle-color":
                       choroplethMode === "stress"
                         ? [
                             "interpolate",
                             ["linear"],
-                            ["coalesce", ["get", "stressScore"], 0.3],
-                            0.15,
+                            ["coalesce", ["get", "stressScore"], choroplethStats.stops[0]],
+                            choroplethStats.stops[0],
+                            "#0FA3B1",
+                            choroplethStats.stops[1],
                             "#2DE2E6",
-                            0.45,
+                            choroplethStats.stops[2],
                             "#7BD389",
-                            0.72,
+                            choroplethStats.stops[3],
                             "#FFB454",
                           ]
                         : choroplethMode === "total_demand"
                         ? [
                             "interpolate",
                             ["linear"],
-                            ["coalesce", ["get", "totalDemandM3"], 500000],
-                            600000,
+                            ["coalesce", ["get", "totalDemandM3"], choroplethStats.stops[0]],
+                            choroplethStats.stops[0],
                             "#0FA3B1",
-                            2000000,
+                            choroplethStats.stops[1],
                             "#2DE2E6",
-                            4500000,
+                            choroplethStats.stops[2],
+                            "#7BD389",
+                            choroplethStats.stops[3],
                             "#FFB454",
                           ]
                         : [
                             "interpolate",
                             ["linear"],
-                            ["coalesce", ["get", "demandPerHaM3"], 4000],
-                            3000,
+                            ["coalesce", ["get", "demandPerHaM3"], choroplethStats.stops[0]],
+                            choroplethStats.stops[0],
                             "#0FA3B1",
-                            8000,
+                            choroplethStats.stops[1],
+                            "#2DE2E6",
+                            choroplethStats.stops[2],
                             "#7BD389",
-                            14000,
+                            choroplethStats.stops[3],
                             "#FFB454",
                           ],
                     "circle-stroke-width": 1.3,
@@ -1160,9 +1383,9 @@ export function MapCanvas({
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed z-30 max-w-[230px] rounded-md border border-[#2DE2E6]/40 bg-[#04121F]/92 px-3 py-2 text-xs backdrop-blur-md shadow-[0_12px_32px_rgba(2,10,18,0.7)]"
+            className="pointer-events-none fixed z-30 max-w-[260px] rounded-md border border-[#2DE2E6]/40 bg-[#04121F]/94 px-3 py-2 text-xs backdrop-blur-md shadow-[0_12px_32px_rgba(2,10,18,0.75)]"
             style={{
-              left: Math.min(hoveredRegion.x + 16, typeof window !== "undefined" ? window.innerWidth - 250 : hoveredRegion.x + 16),
+              left: Math.min(hoveredRegion.x + 16, typeof window !== "undefined" ? window.innerWidth - 270 : hoveredRegion.x + 16),
               top: Math.max(82, hoveredRegion.y - 16),
             }}
           >
@@ -1172,12 +1395,41 @@ export function MapCanvas({
             <div className="mt-0.5 font-medium text-[#ECF6FA]">
               {getRegionName(hoveredRegion.name, language)}
             </div>
-            <div className="mt-1 flex items-center justify-between gap-2 border-t border-[#8FD6E8]/12 pt-1 text-[10px]">
-              <span className="text-[#9BB4C7]">{t("demoStressLabel")}</span>
-              <span className="font-mono-tech text-[#FFB454]">
-                {Math.round(hoveredRegion.demoStressIndex * 100)}%
-              </span>
-            </div>
+            {hoveredRegion.hasComputedDemand === true && hoveredRegion.totalDemandM3 != null ? (
+              <div className="mt-1.5 space-y-1 border-t border-[#8FD6E8]/14 pt-1.5 text-[10px]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[#9BB4C7]">{t("regionPanel.cropDemandTotal")}</span>
+                  <span className="font-mono-tech font-semibold text-[#2DE2E6]">
+                    {new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format(hoveredRegion.totalDemandM3)} m³
+                  </span>
+                </div>
+                {hoveredRegion.demandPerHaM3 != null ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#9BB4C7]">{t("regionPanel.cropDemandPerHa")}</span>
+                    <span className="font-mono-tech text-[#7BD389]">
+                      {new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format(hoveredRegion.demandPerHaM3)} m³/ha
+                    </span>
+                  </div>
+                ) : null}
+                {hoveredRegion.reachPosition ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#9BB4C7]">Reach</span>
+                    <span className="font-mono-tech uppercase text-[#FFB454]">{hoveredRegion.reachPosition}</span>
+                  </div>
+                ) : null}
+              </div>
+            ) : hoveredRegion.hasComputedDemand === false ? (
+              <div className="mt-1.5 border-t border-[#8FD6E8]/14 pt-1 text-[10px] text-[#9BB4C7]">
+                {t("regionPanel.noDemandComputed")}
+              </div>
+            ) : (
+              <div className="mt-1 flex items-center justify-between gap-2 border-t border-[#8FD6E8]/12 pt-1 text-[10px]">
+                <span className="text-[#9BB4C7]">{t("demoStressLabel")}</span>
+                <span className="font-mono-tech text-[#FFB454]">
+                  {Math.round(hoveredRegion.demoStressIndex * 100)}%
+                </span>
+              </div>
+            )}
             {hoveredRegion.approximate ? (
               <div className="mt-1 font-mono-tech text-[9px] text-[#FFB454]">
                 {t("approximateShort")}
@@ -1243,14 +1495,14 @@ export function MapCanvas({
           </div>
 
           <div className="pointer-events-auto relative z-10">
-            <LayerPanel supports3D={supports3D} />
+            <LayerPanel supports3D={supports3D} hasCropDemandLayer={Boolean(choroplethGeoJson)} />
           </div>
         </div>
 
         {/* Bottom-left Legend & Mini-Map */}
         <div className="pointer-events-none absolute bottom-10 left-3 z-20 hidden sm:left-5 lg:block">
           <div className="pointer-events-auto flex items-end gap-3">
-            <Legend />
+            <Legend choroplethRange={showChoropleth ? choroplethStats.legendRange : null} />
 
             {/* Lightweight SVG Mini-Map Overview */}
             <div

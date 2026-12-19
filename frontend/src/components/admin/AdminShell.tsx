@@ -126,7 +126,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     } catch {
       // Proceed to login even if the session has already expired or backend is offline
     } finally {
-      router.replace("/login");
+      window.location.replace("/login");
     }
   }
 

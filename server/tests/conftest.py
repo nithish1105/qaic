@@ -60,6 +60,10 @@ def test_settings(tmp_env_dirs: tuple[Path, Path]) -> Settings:
         sms_provider="console",
         lockout_threshold=3,
         lockout_base_seconds=30,
+        enable_quantum_hardware_provider=False,
+        quantum_hardware_token=None,
+        quantum_hardware_backend=None,
+        quantum_hardware_instance=None,
     )
 
 

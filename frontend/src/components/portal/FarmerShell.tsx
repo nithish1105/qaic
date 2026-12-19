@@ -121,7 +121,7 @@ export function FarmerShell({
 
   async function handleLogout() {
     await apiClient.logout().catch(() => undefined);
-    router.replace("/login");
+    window.location.replace("/login");
   }
 
   const navItems = [

@@ -336,11 +336,17 @@ export function AdminDemandWorkspace() {
                     mode="admin"
                     className="!h-full"
                     hideRegionPanel
-                    enabledLayers={["boundaries", "rivers", "reservoirs"]}
+                    initialRegion={{ level: "district", lgdCode: districtLgd }}
+                    enabledLayers={["boundaries", "rivers", "reservoirs", "cropDemand"]}
                     choroplethGeoJson={summary.choropleth_geojson as unknown as GeoJSON.FeatureCollection}
                     choroplethMode={choroplethMetric}
                     onDemandPointClick={(vLgd) => void handleSelectVillage(vLgd)}
                   />
+                  {summary.villages.length === 0 ? (
+                    <div className="pointer-events-none absolute inset-x-4 bottom-4 z-30 rounded-lg border border-[#FFB454]/45 bg-[#04121F]/92 px-3.5 py-2.5 text-xs text-[#FFB454]">
+                      No village crop demand computed for {season} 2025 yet. Switch to Kharif 2025 or run Recompute.
+                    </div>
+                  ) : null}
                 </div>
               </div>
 

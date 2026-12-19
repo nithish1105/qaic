@@ -118,6 +118,8 @@ class Settings(BaseSettings):
     enable_quantum_hardware_provider: bool = False
     quantum_hardware_token: str | None = None
     quantum_hardware_backend: str | None = None
+    quantum_hardware_instance: str | None = None
+    quantum_hardware_timeout_sec: int = 180
     # Dev-only seed password override (ignored outside development)
     seed_admin_password: str | None = None
     seed_admin_totp_secret: str | None = None
@@ -140,6 +142,18 @@ class Settings(BaseSettings):
     assistant_rate_limit_per_min: int = 30
     assistant_voice_rate_limit_per_min: int = 15
     assistant_retain_audio_default: bool = False
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: object) -> object:
+        if isinstance(value, str):
+            raw = value.strip()
+            if raw.startswith("postgres://"):
+                return "postgresql+asyncpg://" + raw[len("postgres://") :]
+            if raw.startswith("postgresql://"):
+                return "postgresql+asyncpg://" + raw[len("postgresql://") :]
+            return raw
+        return value
 
     @field_validator("cors_origins", mode="before")
     @classmethod
